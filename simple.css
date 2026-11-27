@@ -224,3 +224,5 @@ main > section, main > article { padding: clamp(48px, 8vw, 96px) clamp(20px, 5vw
 
 /* Consistent centered section titles */
 #readings-title, #trees-title, .sub { text-align: center; }
+.footer .social { font-size: 1.02rem; color: var(--ink); }
+.footer .social a { font-weight: 700; }

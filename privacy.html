@@ -6,7 +6,7 @@
     <title>Privacy Notice | KELA with Patti</title>
     <meta name="description" content="How Tree Medium Patti and Lumen Pleroma LLC handle information for bookings and readings." />
     <meta name="robots" content="noindex, follow" />
-    <meta name="theme-color" content="#fbf5ef" />
+    <meta name="theme-color" content="#110c16" />
     <link rel="canonical" href="https://treemedium.vercel.app/privacy" />
     <meta property="og:site_name" content="KELA · The voices of the trees with Patti" />
     <meta property="og:type" content="website" />
@@ -16,28 +16,30 @@
     <meta property="og:image" content="https://treemedium.vercel.app/assets/social/kela-tree-readings-social.jpg" />
     <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
     <link rel="manifest" href="site.webmanifest" />
-    <link rel="stylesheet" href="simple.css?v=20261127-32" />
-    <script src="simple.js?v=20261127-6" defer></script>
+    <link rel="stylesheet" href="simple.css?v=20261127-36" />
+    <link rel="stylesheet" href="home.css?v=20261127-33" />
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="simple.js?v=20261127-9" defer></script>
   </head>
-  <body>
+  <body class="home inner">
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="top">
+    <header class="top" data-top>
       <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><b>KELA</b><span>the voices of the trees with Patti</span></a>
+      <a class="top-book" href="/book">Book</a>
     </header>
 
     <main id="main">
-      <article class="section legal">
-        <header>
-        <p class="kicker">Lumen Pleroma LLC</p>
-        <h1>Privacy Notice</h1>
-        <p class="legal-effective">Effective November 27, 2026</p>
-        <p>
-          Lumen Pleroma LLC offers KELA: Messages from the Trees through Tree Medium Patti. This
-          notice explains what personal information we receive, why we use it, and the services that
-          help us provide Tree Medium reading and coaching.
-        </p>
-      </header>
+      <section class="scene scene-dark page-hero" data-theme="dark" aria-labelledby="page-title">
+        <div class="scene-inner narrow">
+          <p class="label" data-reveal>Lumen Pleroma LLC</p>
+          <h1 id="page-title" data-reveal>Privacy Notice</h1>
+          <p class="lead" data-reveal>Lumen Pleroma LLC offers KELA: Messages from the Trees through Tree Medium Patti. This notice explains what personal information we receive, why we use it, and the services that help us provide Tree Medium reading and coaching.</p>
+          <p class="page-meta" data-reveal>Effective November 27, 2026</p>
+        </div>
+      </section>
+      <section class="page-body scene-light" data-theme="light">
+        <div class="page-wrap legal">
 
         <section>
           <h2>Information we receive</h2>
@@ -147,13 +149,17 @@
           </p>
         </section>
       
-      </article>
+        </div>
+      </section>
+
     </main>
 
-    <footer class="footer">
-      <p><a href="/">Home</a> · <a href="https://www.tiktok.com/@patti_treemedium" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.instagram.com/treemediumpatti/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.threads.com/@treemediumpatti" target="_blank" rel="noopener">Threads</a></p>
-      <p><a href="/self-care">Self-care</a> · <a href="mailto:treemedium@proton.me">treemedium@proton.me</a> · <a href="/terms">Booking terms</a> · <a href="/privacy">Privacy</a></p>
-      <p class="fine">© 2026 Lumen Pleroma LLC. Readings are spiritual reflection, not medical, psychological, or legal advice. In crisis? Call or text <a href="tel:988">988</a>, free, 24/7.</p>
-    </footer>
+    <div class="page-foot scene-dark" data-theme="dark">
+      <footer class="footer footer-dark">
+        <p class="social"><a href="/">Home</a> · <a href="https://www.tiktok.com/@patti_treemedium" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.instagram.com/treemediumpatti/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.threads.com/@treemediumpatti" target="_blank" rel="noopener">Threads</a></p>
+        <p><a href="/self-care">Self-care</a> · <a href="mailto:treemedium@proton.me">treemedium@proton.me</a> · <a href="/terms">Booking terms</a> · <a href="/privacy">Privacy</a></p>
+        <p class="fine">© 2026 Lumen Pleroma LLC. Readings are spiritual reflection, not medical, psychological, or legal advice. In crisis? Call or text <a href="tel:988">988</a>, free, 24/7.</p>
+      </footer>
+    </div>
   </body>
 </html>

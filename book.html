@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book a reading | KELA with Patti</title>
+    <meta name="description" content="Book a private 15–20 minute video reading with Tree Medium Patti: an intuitive reading and an energy clearing, delivered in 1–3 days." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#110c16" />
+    <link rel="canonical" href="https://treemedium.vercel.app/book" />
+    <meta property="og:site_name" content="KELA · The voices of the trees with Patti" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Book a reading | KELA with Patti" />
+    <meta property="og:description" content="A private video reading and energy clearing from Tree Medium Patti." />
+    <meta property="og:url" content="https://treemedium.vercel.app/book" />
+    <meta property="og:image" content="https://treemedium.vercel.app/assets/social/kela-tree-readings-social.jpg" />
+    <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="stylesheet" href="simple.css?v=20261127-36" />
+    <link rel="stylesheet" href="home.css?v=20261127-33" />
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="simple.js?v=20261127-9" defer></script>
+  </head>
+  <body class="home inner book-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="top" data-top>
+      <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><b>KELA</b><span>the voices of the trees with Patti</span></a>
+      <a class="top-book" href="/">Home</a>
+    </header>
+
+    <main id="main">
+      <section class="book-split" aria-labelledby="book-title">
+        <div class="book-info scene-dark" data-theme="dark">
+          <p class="label">Book a reading</p>
+          <h1 id="book-title">Hear from<br />the trees.</h1>
+          <dl class="book-numbers">
+            <div><dt>15–20</dt><dd>minutes</dd></div>
+            <div><dt>1–3</dt><dd>days to inbox</dd></div>
+            <div><dt>$44</dt><dd>one reading</dd></div>
+          </dl>
+          <div class="book-close">
+            <p class="book-promise">An intuitive reading and an energy clearing, recorded only for you.</p>
+            <a class="book-next" href="#book-form">Continue ↓</a>
+          </div>
+          <p class="book-foot"><a href="/">Home</a> · <a href="/terms">Booking terms</a> · <a href="/privacy">Privacy</a> · <a href="mailto:treemedium@proton.me">treemedium@proton.me</a></p>
+        </div>
+        <div class="book-form-side scene-light" id="book-form" data-theme="light">
+          <form class="book-form" data-form novalidate aria-labelledby="form-title">
+            <h2 id="form-title">Where should Patti send your reading?</h2>
+            <div class="book-fields">
+              <div class="book-row">
+                <label>First name<input name="first" autocomplete="given-name" maxlength="30" placeholder="Your first name" required /></label>
+                <label class="book-initial">Last initial<input name="initial" maxlength="1" autocapitalize="characters" placeholder="S" required /></label>
+              </div>
+              <label>Email<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="you@email.com" required /></label>
+              <label class="book-check"><input name="agree" type="checkbox" required /><span>I agree to the <a href="/terms" target="_blank" rel="noopener">booking terms</a>. Cancel by email before it’s sent for a full refund.</span></label>
+            </div>
+            <div class="book-action">
+              <p class="status" role="status" data-status></p>
+              <button class="cta cta-solid" type="submit" data-pay>Continue to Payment <span class="pay-price">$44</span></button>
+              <p class="book-secure">Secure checkout by Stripe.</p>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

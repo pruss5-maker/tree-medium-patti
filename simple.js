@@ -1,4 +1,4 @@
-/* Tree Medium Patti: booking window + cookie-free Vercel analytics. */
+/* Tree Medium Patti: booking form (on /book) + cookie-free Vercel analytics. */
 
 /* Amazon Associates tracking ID (e.g. "treemedium-20"). Leave empty until Patti's account is approved. */
 const AMAZON_TAG = "treemedium-20";
@@ -14,57 +14,20 @@ const AMAZON_TAG = "treemedium-20";
     document.head.append(analytics);
   }
 
+  // Old booking links (/#book, /#booking-terms) now go to the dedicated booking page.
+  if (["#book", "#booking-terms"].includes(window.location.hash) && !window.location.pathname.startsWith("/book")) {
+    window.location.replace("/book");
+    return;
+  }
+
   const paymentUrl = "https://buy.stripe.com/28E5kDecPeon1Rz6hQc7u05";
   const payLabel = 'Continue to Payment <span class="pay-price">$44</span>';
-  const modal = document.querySelector("[data-modal]");
-  const dialog = document.querySelector("[data-dialog]");
   const form = document.querySelector("[data-form]");
   const status = document.querySelector("[data-status]");
   const pay = document.querySelector("[data-pay]");
-  if (!modal || !dialog || !form || !pay) return;
+  if (!form || !status || !pay) return;
 
-  let lastFocus = null;
   const clean = (value) => value.trim().replace(/\s+/g, " ");
-
-  const open = () => {
-    lastFocus = document.activeElement;
-    form.reset();
-    status.textContent = "";
-    pay.disabled = false;
-    pay.innerHTML = payLabel;
-    modal.hidden = false;
-    document.body.classList.add("modal-open");
-    requestAnimationFrame(() => form.elements.first.focus());
-  };
-
-  const close = () => {
-    modal.hidden = true;
-    document.body.classList.remove("modal-open");
-    if (window.location.hash === "#book" || window.location.hash === "#booking-terms") {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
-    if (lastFocus instanceof HTMLElement) lastFocus.focus();
-  };
-
-  document.querySelectorAll("[data-book]").forEach((button) => button.addEventListener("click", open));
-  modal.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", close));
-
-  // Old links (/#booking-terms) and new ones (/#book) both open the booking window.
-  const openFromHash = () => {
-    if (["#book", "#booking-terms"].includes(window.location.hash) && modal.hidden) open();
-  };
-  window.addEventListener("hashchange", openFromHash);
-  openFromHash();
-
-  dialog.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") return close();
-    if (event.key !== "Tab") return;
-    const items = [...dialog.querySelectorAll("a[href], button:not([disabled]), input")];
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  });
 
   form.addEventListener("input", () => { status.textContent = ""; });
 
@@ -265,3 +228,38 @@ if (AMAZON_TAG) {
     link.href = url.href;
   });
 }
+
+/* Home scenes: header tone follows the scene under it; content rises in as each scene arrives. */
+(() => {
+  const top = document.querySelector("[data-top]");
+  const scenes = [...document.querySelectorAll("[data-theme]")];
+  if (!scenes.length) return;
+
+  if (top) {
+    const toneAt = () => {
+      const y = top.getBoundingClientRect().bottom - 8;
+      const under = scenes.find((s) => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+      top.classList.toggle("on-light", under?.dataset.theme === "light");
+      top.classList.toggle("is-scrolled", window.scrollY > 40);
+    };
+    let queued = false;
+    window.addEventListener("scroll", () => {
+      if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; toneAt(); }); }
+    }, { passive: true });
+    window.addEventListener("resize", toneAt);
+    toneAt();
+  }
+
+  const reveal = (el) => {
+    el.classList.add("is-in");
+    el.querySelectorAll("[data-reveal]").forEach((item, i) => { item.style.transitionDelay = `${Math.min(i, 6) * 0.12}s`; });
+  };
+  const targets = [...document.querySelectorAll(".scene, .panel")];
+  if (!("IntersectionObserver" in window)) { targets.forEach(reveal); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) { reveal(entry.target); io.unobserve(entry.target); }
+    });
+  }, { threshold: 0.18 });
+  targets.forEach((el) => io.observe(el));
+})();

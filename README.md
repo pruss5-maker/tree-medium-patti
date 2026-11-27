@@ -46,7 +46,8 @@ before the customer can continue to Stripe. Permanent versions are available in 
 ## Current confirmed offer
 
 `Tree Medium reading and coaching` is $44. Patti emails a private recorded YouTube link, about
-5–7 minutes, within 1–3 business days. The booking window collects the client's first name,
+5–7 minutes, within 1–3 business days. The video includes an intuitive reading and an energy
+clearing. The booking window collects the client's first name,
 last initial, and email, then opens the Stripe Payment Link with the name as `client_reference_id`
 (e.g. `John-S`) and the email pre-filled. There is no third-party email step: Patti gets the
 details from Stripe's payment notification. There is no phone call.

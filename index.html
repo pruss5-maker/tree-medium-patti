@@ -24,8 +24,8 @@
     <meta name="twitter:image" content="https://treemedium.vercel.app/assets/social/kela-tree-readings-social.jpg" />
     <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
     <link rel="manifest" href="site.webmanifest" />
-    <link rel="stylesheet" href="simple.css?v=20261127-19" />
-    <script src="simple.js?v=20261127-2" defer></script>
+    <link rel="stylesheet" href="simple.css?v=20261127-32" />
+    <script src="simple.js?v=20261127-6" defer></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -42,7 +42,7 @@
           {
             "@type": "Service",
             "name": "Tree Medium Reading",
-            "description": "Patti tunes into the harmony of the trees, feels into your emotional body, and emails you a private 5–7 minute video with an intuitive reading and an energy clearing within 1–3 business days.",
+            "description": "Patti tunes into the harmony of the trees, feels into your emotional body, and emails you a private 15–20 minute video with an intuitive reading and an energy clearing within 1–3 business days.",
             "provider": { "@id": "https://treemedium.vercel.app/#patti" },
             "offers": { "@type": "Offer", "price": "44", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
           }
@@ -51,6 +51,10 @@
     </script>
   </head>
   <body>
+    <div class="ambient" aria-hidden="true">
+      <svg class="canopy" viewBox="0 0 800 360" preserveAspectRatio="xMaxYMin slice"><defs><filter id="leafblur"><feGaussianBlur stdDeviation="9" /></filter></defs><g filter="url(#leafblur)"><path d="M800 0 C700 60 620 90 520 110 C460 122 400 150 330 190" stroke-width="16" fill="none" /><ellipse cx="520" cy="40" rx="70" ry="26" transform="rotate(-25 520 40)"/><ellipse cx="610" cy="90" rx="80" ry="28" transform="rotate(20 610 90)"/><ellipse cx="470" cy="130" rx="60" ry="22" transform="rotate(40 470 130)"/><ellipse cx="680" cy="30" rx="66" ry="24" transform="rotate(-50 680 30)"/><ellipse cx="560" cy="170" rx="74" ry="26" transform="rotate(-10 560 170)"/><ellipse cx="700" cy="150" rx="58" ry="22" transform="rotate(35 700 150)"/><ellipse cx="420" cy="60" rx="52" ry="20" transform="rotate(-60 420 60)"/><ellipse cx="640" cy="220" rx="62" ry="22" transform="rotate(60 640 220)"/><ellipse cx="760" cy="90" rx="70" ry="24" transform="rotate(-15 760 90)"/><ellipse cx="500" cy="240" rx="56" ry="20" transform="rotate(25 500 240)"/><ellipse cx="380" cy="140" rx="48" ry="18" transform="rotate(10 380 140)"/><ellipse cx="730" cy="250" rx="50" ry="18" transform="rotate(-35 730 250)"/><ellipse cx="600" cy="300" rx="44" ry="16" transform="rotate(15 600 300)"/><ellipse cx="780" cy="200" rx="46" ry="18" transform="rotate(50 780 200)"/><ellipse cx="450" cy="300" rx="40" ry="15" transform="rotate(-20 450 300)"/></g></svg>
+      <div class="sunlight"></div>
+    </div>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="top">
@@ -61,11 +65,11 @@
       <!-- 1. BOOK WITH PATTI -->
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-text">
-          <h1 id="hero-title">Your mind should <span class="keep">be sacred ground.</span></h1>
+          <h1 id="hero-title">Your mind should<br /><span class="keep">be sacred ground.</span></h1>
           <p class="lede">Hi, I’m Patti. I go into Spirit Mode, tune into the harmony of the trees, and feel into your emotional body. Then I share what comes through in a private video with your intuitive reading and an energy clearing.</p>
-          <button class="btn btn-big" type="button" data-book>Book a Reading · $44</button>
+          <button class="btn btn-big" type="button" data-book>Book now</button>
           <ul class="facts" aria-label="Your reading at a glance">
-            <li><b>5–7 min</b> private video</li>
+            <li><b>15–20 min</b> private video</li>
             <li><b>1–3 days</b> to your inbox</li>
             <li><b>Reading</b> + energy clearing</li>
           </ul>
@@ -134,6 +138,48 @@
         </div>
       </section>
 
+      <section class="section ask" aria-labelledby="ask-title">
+        <p class="kicker">Try it now</p>
+        <h2 id="ask-title">Feel the tree, then ask.</h2>
+        <button class="ask-tree" type="button" data-ask aria-describedby="ask-help">
+          <span class="ask-rays" aria-hidden="true"></span>
+          <img src="assets/web/patti-with-tree.webp" width="1000" height="540" alt="Patti beneath a giant tree. Press and hold to ask the trees for protection." loading="lazy" />
+          <span class="ask-glow" aria-hidden="true"></span>
+          <svg class="ask-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" pathLength="100" /></svg>
+        </button>
+        <p id="ask-help" class="ask-help" data-ask-help>Press and hold the tree. Breathe in slowly while you hold.</p>
+        <div class="ask-answer" data-ask-answer aria-live="polite">
+          <p class="ask-phrase">The trees are ready to protect us.<br /><em>We just have to feel them and ask first.</em></p>
+          <p class="ask-prayer">“Dear trees, please protect my mind and energy.”</p>
+        </div>
+      </section>
+
+      <section class="section between" aria-labelledby="between-title">
+        <h2 id="between-title">Between readings</h2>
+        <p class="sub">Keep caring for your sacred ground.</p>
+        <div class="between-grid">
+          <figure class="video-card">
+            <div class="video-frame" data-video-frame>
+              <button class="video-facade" type="button" data-video="ijARwYdPuQM" data-video-title="Deep AMEN Meditation: Throat Chakra Activation" aria-label="Play the AMEN SOUNDS throat chakra clearing video">
+                <img src="assets/web/amen-throat-chakra.webp" width="960" height="540" alt="" loading="lazy" />
+                <span class="play" aria-hidden="true"></span>
+              </button>
+            </div>
+            <figcaption>
+              <span class="kicker">AMEN SOUNDS</span>
+              <span class="care-title">Deep throat chakra clearing</span>
+              <span class="care-text">A meditation with AMEN sounds at Snoqualmie Falls. <a href="https://www.youtube.com/watch?v=ijARwYdPuQM" target="_blank" rel="noopener">Watch on YouTube</a></span>
+            </figcaption>
+          </figure>
+          <a class="care-card" href="/self-care">
+            <span class="kicker">Self-care</span>
+            <span class="care-title">Tools for the moments in between</span>
+            <span class="care-text">An eye mask, warm rice packs, hot towels, and an easy massage gun: the simple things I reach for.</span>
+            <span class="care-link">See my picks →</span>
+          </a>
+        </div>
+      </section>
+
       <!-- 3. TREE STORIES -->
       <section class="section" aria-labelledby="trees-title">
         <h2 id="trees-title">Messages from the trees</h2>
@@ -156,6 +202,7 @@
 
       <!-- 4. MEET KELA -->
       <section class="band band-dark" id="kela" aria-labelledby="kela-title">
+        <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <h2 id="kela-title">Meet KELA</h2>
         <p class="hebrew" lang="he" aria-hidden="true">קֶלַע</p>
         <p>KELA is the name the trees gave their collective voice. In Hebrew, <i>qela</i> is David’s sling, the one that brought down Goliath. The same word also names the cloth hangings around a holy courtyard: fabric stretched to make sacred space.</p>
@@ -184,13 +231,13 @@
 
       <section class="final" aria-labelledby="final-title">
         <h2 id="final-title">Ready to hear from the trees?</h2>
-        <button class="btn btn-big" type="button" data-book>Book a Reading · $44</button>
+        <button class="btn btn-big" type="button" data-book>Book now</button>
       </section>
     </main>
 
     <footer class="footer">
       <p class="social">Follow along: <a href="https://www.tiktok.com/@patti_treemedium" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.instagram.com/treemediumpatti/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.threads.com/@treemediumpatti" target="_blank" rel="noopener">Threads</a></p>
-      <p><a href="mailto:treemedium@proton.me">treemedium@proton.me</a> · <a href="/terms">Booking terms</a> · <a href="/privacy">Privacy</a></p>
+      <p><a href="/self-care">Self-care</a> · <a href="mailto:treemedium@proton.me">treemedium@proton.me</a> · <a href="/terms">Booking terms</a> · <a href="/privacy">Privacy</a></p>
       <p class="fine">Readings are spiritual reflection, not medical, psychological, or legal advice. In crisis? Call or text <a href="tel:988">988</a>, free, 24/7.</p>
     </footer>
 
@@ -200,7 +247,7 @@
         <button class="modal-x" type="button" data-close aria-label="Close">&times;</button>
         <p class="kicker">Book with Patti</p>
         <h2 id="book-title">Tree Medium Reading</h2>
-        <p class="modal-note">A private 5–7 minute video with your intuitive reading and an energy clearing, emailed within 1–3 business days.</p>
+        <p class="modal-note">A private 15–20 minute video with your intuitive reading and an energy clearing, emailed within 1–3 business days.</p>
         <form data-form novalidate>
           <div class="row">
             <label>First name<input name="first" autocomplete="given-name" maxlength="30" required /></label>
@@ -209,7 +256,7 @@
           <label>Email for your reading<input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" required /></label>
           <label class="check"><input name="agree" type="checkbox" required /><span>I agree to the <a href="/terms" target="_blank" rel="noopener">booking terms</a> and <a href="/privacy" target="_blank" rel="noopener">privacy notice</a>. Refunds are available if I cancel by email before my reading is sent.</span></label>
           <p class="status" role="status" data-status></p>
-          <button class="btn btn-big btn-full" type="submit" data-pay>Continue to Payment · $44</button>
+          <button class="btn btn-big btn-full" type="submit" data-pay>Continue to Payment <span class="pay-price">$44</span></button>
           <p class="secure">Secure checkout by Stripe</p>
         </form>
       </section>

@@ -1,4 +1,4 @@
-# KELA | Messages from the Trees
+# Tree Medium Patti
 
 The first website for Tree Medium Patti and her Tree Medium reading and coaching service.
 
@@ -10,16 +10,12 @@ From this directory, run:
 python3 -m http.server 4173
 ```
 
-Then visit `http://localhost:4173`. The homepage is Meet Patti.
+Then visit `http://localhost:4173`.
 
-Working oracle previews:
-
-- Spirit Animal: `http://localhost:4173/animal-guide.html`
-- Tree Oracle: `http://localhost:4173/tree-oracle.html`
-
-On localhost, each oracle includes a preview control for cycling through the full working deck.
-The Tree Oracle also accepts `?tree=0` through `?tree=11` for reviewing a specific card without
-changing the visitor's saved daily draw.
+The site is one landing page (`index.html`, with booking) plus Booking Terms and Privacy.
+All pages share `simple.css` and `simple.js`. The booking window lives on the home page;
+the legal pages link to `/#book`, which opens it. Old oracle, memory-game, and Meet KELA URLs
+redirect to the home page (see `vercel.json`).
 
 ## Publish on Vercel
 
@@ -32,9 +28,7 @@ The production canonical base is currently `https://treemedium.vercel.app`. Cano
 Open Graph URLs, JSON-LD, `robots.txt`, and `sitemap.xml` all use that base. When a custom domain is
 connected, replace that hostname everywhere before asking search engines to index the new domain.
 
-The three files in `assets/social/` are 1200 × 630 JPEG previews for the home page and both free
-oracles. The animal and tree card artwork is also listed in the image sitemap; keep the sitemap in
-sync when the decks change.
+`assets/social/kela-tree-readings-social.jpg` is the 1200 × 630 social preview image.
 
 ## Before public launch
 
@@ -44,7 +38,7 @@ sync when the decks change.
   consent checkbox.
 - Test the complete booking flow on mobile and desktop.
 
-The website now has one booking button. It opens an affirmative consent gate containing the
+The booking button opens an affirmative consent gate containing the
 confirmed 24-hour cancellation/no-refund policy, private-recording conditions, and privacy summary
 before the customer can continue to Stripe. Permanent versions are available in `terms.html` and
 `privacy.html`.

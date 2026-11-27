@@ -2,16 +2,6 @@
   "cleanUrls": true,
   "redirects": [
     {
-      "source": "/animal-adventure",
-      "destination": "/animal-oracle",
-      "permanent": true
-    },
-    {
-      "source": "/animal-guide",
-      "destination": "/animal-oracle",
-      "permanent": true
-    },
-    {
       "source": "/tree-medium-patti",
       "destination": "/",
       "permanent": true
@@ -20,33 +10,96 @@
       "source": "/meet-patti",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/animal-adventure",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/animal-guide",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/tree-oracle",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/animal-oracle",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/plant-oracle",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/memory-games",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/animal-memory-game",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/tree-memory-game",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/plant-memory-game",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/psychic-protection",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/photo-credits",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/patti-studio",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/oracle-render-animal",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/oracle-render-tree",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/oracle-render-plant",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/oracle-social-render",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/meet-kela",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "headers": [
     {
-      "source": "/patti-studio(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "private, no-store, max-age=0"
-        }
-      ]
-    },
-    {
       "source": "/social-media/(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
-        }
-      ]
-    },
-    {
-      "source": "/oracle-social-render(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

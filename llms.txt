@@ -1,31 +1,14 @@
-# KELA | Messages from the Trees
+# Tree Medium Patti
 
-> KELA is the original spiritual-reflection work of Tree Medium Patti, published by Lumen Pleroma LLC. The site offers free online animal, tree, and plant oracle cards, nature memory games, and private Tree Medium reading and coaching. Its nature-based oracle experience is distinct from traditional tarot.
+> Tree Medium Patti tunes into the harmony of the trees, then feels into a client's emotional body and shares what comes through in a private video reading. Published by Lumen Pleroma LLC.
 
-## Primary pages
+## Pages
 
-- [Meet Tree Medium Patti](https://treemedium.vercel.app/): Patti's story and a $44 Tree Medium reading. She emails a 5–7 minute private YouTube video within 1–3 business days. The client's first name, last initial, and email address go to Stripe at checkout, and Patti receives them with the payment. There is no phone call.
-- [Free Online Oracle Cards](https://treemedium.vercel.app/animal-oracle): Draw a free animal, tree, or plant oracle card online with no signup; an original nature-based alternative to tarot.
-
-## Interactive experiences
-
-- [Free Animal Oracle Card Online](https://treemedium.vercel.app/animal-oracle)
-- [Free Tree Oracle Card Online](https://treemedium.vercel.app/tree-oracle)
-- [Free Plant Oracle Card Online](https://treemedium.vercel.app/plant-oracle)
-- [Free Nature Memory Games](https://treemedium.vercel.app/memory-games)
+- [Book a reading](https://treemedium.vercel.app/): A $44 Tree Medium reading. Patti emails a private 5–7 minute YouTube video within 1–3 business days. The client's first name, last initial, and email go to Stripe at checkout. There is no phone call.
+- KELA: KELA is the name the trees gave their collective voice. In Hebrew, qela is David's sling and the cloth hangings of a holy courtyard.
 
 ## Important context
 
-- Each revealed KELA card offers an original interpretation for spiritual reflection and personal growth.
-- They do not claim universal, Indigenous, religious, supernatural, or medical authority.
-- Oracle content is not a prediction, diagnosis, treatment, or command.
-- No plant card is advice to ingest or apply a plant.
+- Readings are spiritual reflection and guidance, not prediction, diagnosis, treatment, or medical, psychological, or legal advice.
 - Contact: treemedium@proton.me
-
-## Discovery
-
-- [XML sitemap](https://treemedium.vercel.app/sitemap.xml)
-
-## Lumen Pleroma
-
-- [Lumen Pleroma](https://lumenpleroma.com/): the intention field. People declare what they truly want, and people whose intentions complement theirs find each other, the way trees share through their roots.
+- TikTok: https://www.tiktok.com/@patti_treemedium

@@ -168,9 +168,9 @@ const ENTRY_INBOX = "treemedium@proton.me";
       button.textContent = buttonLabel;
       const bodyText = Object.entries(entry.fields).map(([k, v]) => `${k}: ${v}`).join("\n");
       status.innerHTML = "";
-      status.append("That didn’t go through. ", Object.assign(document.createElement("a"), {
+      status.append("One more step: ", Object.assign(document.createElement("a"), {
         href: `mailto:${ENTRY_INBOX}?subject=${encodeURIComponent(entry.subject)}&body=${encodeURIComponent(bodyText)}`,
-        textContent: "Tap here to send it by email instead.",
+        textContent: "tap here to send it to Patti by email.",
       }));
     }
   });

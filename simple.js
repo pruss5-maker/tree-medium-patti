@@ -65,6 +65,117 @@ const AMAZON_TAG = "treemedium-20";
   });
 })();
 
+/* Free weekly gifts: the Sunday reading drawing (/win) and the Wednesday clearing list (/clearing).
+   1. Saved to the site's own private list (api/entry.js), which Patti reads at /names,
+      once the free storage is connected in Vercel.
+   2. Until then (or if that fails), emailed to treemedium@proton.me through FormSubmit.
+   3. If neither works, the visitor's own email app opens with the entry already written. */
+const ENTRY_INBOX = "treemedium@proton.me";
+(() => {
+  const form = document.querySelector("[data-weekly]");
+  if (!form) return;
+  const kind = form.dataset.weekly; // "drawing" or "clearing"
+  const status = form.querySelector("[data-status]");
+  const button = form.querySelector("[data-enter]");
+  const buttonLabel = button.textContent;
+  const done = document.querySelector("[data-done]");
+  const clean = (value) => value.trim().replace(/\s+/g, " ");
+  const emailOk = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+  const nameOk = (value) => /^[\p{L}][\p{L}'’.\- ]{0,29}$/u.test(value);
+
+  // Pacific Time. Drawing: entries close Saturday 11:59 p.m., winner drawn Sunday.
+  // Clearing: names received through Tuesday go into that Wednesday's recording.
+  const zone = "America/Los_Angeles";
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const target = kind === "drawing" ? 0 : 3;
+  const today = days.indexOf(new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short" }).format(new Date()));
+  const when = new Date(Date.now() + ((target - today + 7) % 7 || 7) * 86400000);
+  const dayLabel = `${kind === "drawing" ? "Sunday" : "Wednesday"}, ${new Intl.DateTimeFormat("en-US", { timeZone: zone, month: "long", day: "numeric" }).format(when)}`;
+  document.querySelectorAll("[data-day]").forEach((el) => { el.textContent = dayLabel; });
+
+  // Read what was typed, or return a friendly problem to show.
+  const read = () => {
+    const e = form.elements;
+    const first = clean(e.first.value);
+    const email = e.email.value.trim();
+    if (kind === "drawing") {
+      const initial = clean(e.initial.value).replace(/\.$/, "").toLocaleUpperCase("en-US");
+      if (!nameOk(first)) return { problem: "Please add your first name." };
+      if (!/^\p{L}$/u.test(initial)) return { problem: "Please add the first letter of your last name." };
+      if (!emailOk(email)) return { problem: "Please check your email address. That’s how Patti reaches the winner." };
+      if (!e.agree.checked) return { problem: "Please tick the box to enter." };
+      return {
+        payload: { kind, first, initial, email, agree: true },
+        subject: `Drawing entry: ${first} ${initial}. (${dayLabel})`,
+        fields: { name: `${first} ${initial}.`, email, drawing: dayLabel, agreed: "18+, agrees to the giveaway rules, OK to post the reading under a reading code" },
+      };
+    }
+    const wish = clean(e.wish.value).slice(0, 200);
+    if (!nameOk(first)) return { problem: "Please add a first name." };
+    if (email && !emailOk(email)) return { problem: "Please check the email address, or leave it empty." };
+    const fields = { name: first, clearing: dayLabel };
+    if (wish) fields["to clear (private)"] = wish;
+    if (email) fields.email = email;
+    return { payload: { kind, first, wish, email }, subject: `Clearing name: ${first} (${dayLabel})`, fields };
+  };
+
+  form.addEventListener("input", () => { status.textContent = ""; });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const entry = read();
+    if (entry.problem) {
+      status.textContent = entry.problem;
+      return;
+    }
+    const finish = () => {
+      form.hidden = true;
+      done.hidden = false;
+      done.focus();
+      if (window.va) window.va("event", { name: `${kind}-entry` });
+    };
+    // Bots fill every field, including the hidden one; let them think it worked.
+    if (form.elements.website.value) { finish(); return; }
+
+    status.textContent = "";
+    button.disabled = true;
+    button.textContent = kind === "drawing" ? "Entering…" : "Adding…";
+    try {
+      const saved = await fetch("/api/entry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...entry.payload, website: "" }),
+      }).catch(() => null);
+      const savedResult = saved ? await saved.json().catch(() => ({})) : {};
+      if (saved && saved.ok && savedResult.ok) { finish(); return; }
+      // A problem with what was typed (or too many tries): show it and let them fix it.
+      if (saved && (saved.status === 400 || saved.status === 429)) {
+        button.disabled = false;
+        button.textContent = buttonLabel;
+        status.textContent = savedResult.message || "Please check the form and try again.";
+        return;
+      }
+      const response = await fetch(`https://formsubmit.co/ajax/${ENTRY_INBOX}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ _subject: entry.subject, _template: "table", _captcha: "false", ...entry.fields }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || String(result.success) !== "true") throw new Error(result.message || "not sent");
+      finish();
+    } catch {
+      button.disabled = false;
+      button.textContent = buttonLabel;
+      const bodyText = Object.entries(entry.fields).map(([k, v]) => `${k}: ${v}`).join("\n");
+      status.innerHTML = "";
+      status.append("That didn’t go through. ", Object.assign(document.createElement("a"), {
+        href: `mailto:${ENTRY_INBOX}?subject=${encodeURIComponent(entry.subject)}&body=${encodeURIComponent(bodyText)}`,
+        textContent: "Tap here to send it by email instead.",
+      }));
+    }
+  });
+})();
+
 /* Under the canopy: sky that changes with scroll, sunlight that follows the visitor,
    fireflies, and the "feel the tree, then ask" hold ritual. */
 (() => {

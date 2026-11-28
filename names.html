@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weekly lists | KELA</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#110c16" />
+    <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="stylesheet" href="simple.css?v=20261127-36" />
+    <link rel="stylesheet" href="home.css?v=20261128-1" />
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="simple.js?v=20261128-1" defer></script>
+    <script src="names.js?v=20261128-1" defer></script>
+  </head>
+  <body class="home inner names-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="top" data-top>
+      <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><b>KELA</b><span>the voices of the trees with Patti</span></a>
+      <a class="top-book" href="/">Home</a>
+    </header>
+
+    <main id="main">
+      <section class="scene scene-dark names-login" data-theme="dark" data-names-login aria-labelledby="login-title">
+        <div class="scene-inner narrow">
+          <p class="label">Private · only for Patti</p>
+          <h1 id="login-title">Your weekly lists.</h1>
+          <form class="names-form" data-names-form>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+            <button class="cta cta-light" type="submit">Open</button>
+            <p class="names-status" role="status" data-names-status></p>
+          </form>
+        </div>
+      </section>
+
+      <div class="names-lists" data-names-lists hidden>
+        <section class="page-body scene-light names-block" data-theme="light" aria-labelledby="clearing-title">
+          <div class="names-wrap">
+            <div class="names-head">
+              <p class="label">Every Wednesday</p>
+              <h2 id="clearing-title">The Clearing</h2>
+              <div class="names-meta">
+                <label>Week <select data-week="clearing"></select></label>
+                <span class="names-count" data-count="clearing"></span>
+              </div>
+            </div>
+            <ol class="names-big" data-list="clearing"></ol>
+            <p class="names-empty" data-empty="clearing" hidden>No names yet for this week.</p>
+            <div class="names-tools">
+              <label class="names-toggle"><input type="checkbox" data-show-notes /> Show private notes</label>
+              <button class="cta cta-dark" type="button" data-copy="clearing-emails">Copy reminder emails</button>
+              <span class="names-copied" data-copied="clearing-emails" role="status"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-body scene-dark names-block" data-theme="dark" aria-labelledby="drawing-title">
+          <div class="names-wrap">
+            <div class="names-head">
+              <p class="label">Every Sunday</p>
+              <h2 id="drawing-title">The Drawing</h2>
+              <div class="names-meta">
+                <label>Week <select data-week="drawing"></select></label>
+                <span class="names-count" data-count="drawing"></span>
+              </div>
+            </div>
+            <div class="names-winner" data-winner hidden>
+              <p class="label">The trees chose</p>
+              <p class="names-winner-name" data-winner-name></p>
+              <p class="names-winner-email" data-winner-email></p>
+            </div>
+            <ol class="names-entries" data-list="drawing"></ol>
+            <p class="names-empty" data-empty="drawing" hidden>No entries yet for this week.</p>
+            <div class="names-tools">
+              <button class="cta cta-light" type="button" data-pick>Pick a random winner</button>
+              <button class="cta cta-light" type="button" data-copy="winner-email" hidden>Copy winner’s email</button>
+              <span class="names-copied" data-copied="winner-email" role="status"></span>
+            </div>
+            <p class="names-lock"><button type="button" data-lock>Lock this page</button></p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

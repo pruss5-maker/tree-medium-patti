@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /social-media/
+Disallow: /names
+Disallow: /api/
 
 Sitemap: https://treemedium.vercel.app/sitemap.xml

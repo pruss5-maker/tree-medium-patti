@@ -68,9 +68,12 @@ const AMAZON_TAG = "treemedium-20";
 /* Free weekly gifts: the Sunday reading drawing (/win) and the Wednesday clearing list (/clearing).
    1. Saved to the site's own private list (api/entry.js), which Patti reads at /names,
       once the free storage is connected in Vercel.
-   2. Until then (or if that fails), emailed to treemedium@proton.me through FormSubmit.
+   2. Until then (or if that fails), emailed to Patti through FormSubmit.
    3. If neither works, the visitor's own email app opens with the entry already written. */
-const ENTRY_INBOX = "treemedium@proton.me";
+const ENTRY_INBOX = "treemedium@proton.me"; // shown to visitors for the email fallback
+// FormSubmit delivers to Patti's Gmail (Proton filtered FormSubmit's activation email).
+// After activation, FormSubmit offers a random alias that can replace this address.
+const FORM_INBOX = "pruss5@gmail.com";
 (() => {
   const form = document.querySelector("[data-weekly]");
   if (!form) return;
@@ -155,7 +158,7 @@ const ENTRY_INBOX = "treemedium@proton.me";
         status.textContent = savedResult.message || "Please check the form and try again.";
         return;
       }
-      const response = await fetch(`https://formsubmit.co/ajax/${ENTRY_INBOX}`, {
+      const response = await fetch(`https://formsubmit.co/ajax/${FORM_INBOX}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ _subject: entry.subject, _template: "table", _captcha: "false", ...entry.fields }),

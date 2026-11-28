@@ -701,3 +701,14 @@
   .names-form .cta { width: 100%; }
   .names-big { columns: 2 140px; column-gap: 24px; }
 }
+
+/* Buttons are outlined boxes: no underline on their text */
+.cta, .home .cta, .book-next { text-decoration: none; }
+
+/* Header: a quiet "Free gifts" link beside the Book button */
+.top-links { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); }
+.top-free { font: 600 0.82rem/1 var(--sans); letter-spacing: 0.3em; text-transform: uppercase; color: inherit; text-decoration: none; transition: opacity 0.3s; }
+.top-free:hover { opacity: 0.7; }
+@media (max-width: 860px) { .top-free { letter-spacing: 0.18em; } }
+@media (max-width: 380px) { .top-links { gap: 12px; } .top-free { letter-spacing: 0.08em; } .home .top-book { letter-spacing: 0.18em; } }
+@media (max-width: 340px) { .top-free-more { display: none; } }

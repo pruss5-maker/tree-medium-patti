@@ -29,4 +29,9 @@
     <loc>https://treemedium.vercel.app/clearing</loc>
     <lastmod>2026-11-28</lastmod>
   </url>
+  <url>
+    <loc>https://treemedium.vercel.app/calendar</loc>
+    <lastmod>2026-11-29</lastmod>
+    <image:image><image:loc>https://treemedium.vercel.app/assets/kela-2027/kela-2027-share.jpg</image:loc></image:image>
+  </url>
 </urlset>

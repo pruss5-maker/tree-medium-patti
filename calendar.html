@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KELA 2027 Calendar &amp; Weekly Planner | Messages from the trees with Patti</title>
+    <meta name="description" content="A printable 2027 calendar and weekly planner of messages from the trees, December 2026 to December 2027. Instant PDF download from Tree Medium Patti." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#110c16" />
+    <link rel="canonical" href="https://treemedium.vercel.app/calendar" />
+    <meta property="og:site_name" content="KELA · The voices of the trees with Patti" />
+    <meta property="og:type" content="product" />
+    <meta property="og:title" content="KELA 2027: a year of messages from the trees" />
+    <meta property="og:description" content="Our minds have been in retrograde long enough. A printable calendar and weekly planner, December 2026 to December 2027." />
+    <meta property="og:url" content="https://treemedium.vercel.app/calendar" />
+    <meta property="og:image" content="https://treemedium.vercel.app/assets/kela-2027/kela-2027-share.jpg" />
+    <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="stylesheet" href="simple.css?v=20261127-36" />
+    <link rel="stylesheet" href="home.css?v=20261128-2" />
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="simple.js?v=20261128-3" defer></script>
+    <style>
+      .cal-hero { background: var(--night); color: #efe8dd; padding: clamp(130px, 18vh, 170px) clamp(24px, 6vw, 104px) clamp(64px, 9vh, 96px); }
+      .cal-hero .cal-wrap { max-width: 1240px; margin: 0 auto; }
+      .cal-hero h1 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(2.7rem, 6vw, 5.2rem); line-height: 1.02; }
+      .home .cal-hero p.cal-lead { max-width: 640px; margin: clamp(22px, 3.4vh, 34px) 0 clamp(22px, 3vh, 30px); font-size: clamp(1.15rem, 1.45vw, 1.35rem); line-height: 1.55; color: var(--night-soft); }
+      .home .cal-hero p.cal-jump { margin: 0; font-size: 1.05rem; color: var(--night-soft); }
+      .cal-jump a { color: var(--gold-h); text-decoration: none; border-bottom: 1px solid rgba(201, 164, 95, .45); }
+      .cal-options { background: var(--ivory); color: var(--ink-h); padding: clamp(56px, 8vh, 90px) clamp(20px, 5vw, 90px) clamp(48px, 7vh, 72px); }
+      .cal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: clamp(48px, 5vw, 80px); max-width: 1240px; margin: 0 auto; }
+      .cal-card { scroll-margin-top: 90px; }
+      .cal-main { margin: 0; }
+      .cal-main img { display: block; width: 100%; height: auto; box-shadow: 0 18px 40px rgba(21, 16, 27, .13); }
+      .cal-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+      .cal-thumbs button { padding: 0; border: 1px solid transparent; background: none; cursor: pointer; opacity: .72; }
+      .cal-thumbs button[aria-pressed="true"] { opacity: 1; border-color: var(--gold-ink); }
+      .cal-thumbs img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+      .cal-card .label { margin: clamp(26px, 4vh, 36px) 0 8px; }
+      .cal-card h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(2rem, 3vw, 2.7rem); line-height: 1.08; }
+      .home .cal-card p.cal-price { margin: 8px 0 0; font-size: 1.5rem; color: var(--gold-ink); }
+      .cal-card ul { margin: 18px 0 28px; padding: 0; list-style: none; }
+      .cal-card li { position: relative; padding-left: 22px; margin: 7px 0; font-size: 1.12rem; line-height: 1.45; color: var(--ink-soft); }
+      .cal-card li::before { content: "\2726"; position: absolute; left: 0; top: 2px; font-size: .75rem; color: var(--gold-ink); }
+      .home .cal-card p.cal-small { margin: 14px 0 0; font-size: .95rem; color: var(--ink-soft); }
+      .cal-buy { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+      .cal-qr { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink-soft); }
+      .cal-qr-frame { display: block; width: 112px; padding: 9px; background: #fbf8f2; border: 1px solid var(--gold-ink);
+                      outline: 1px solid rgba(125, 95, 36, .35); outline-offset: 4px; }
+      .cal-qr-frame img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+      .cal-qr-note { font-style: italic; font-size: 1rem; line-height: 1.3; }
+      @media (max-width: 899px) { .cal-qr { display: none; } }
+      .cal-know { max-width: 1240px; margin: clamp(56px, 8vh, 84px) auto 0; padding-top: 34px; border-top: 1px solid var(--rule-light); }
+      .cal-know h3 { margin: 0 0 14px; font-family: var(--serif); font-weight: 400; font-size: 1.6rem; }
+      .cal-know ul { margin: 0; padding: 0; list-style: none; columns: 2 300px; column-gap: 48px; }
+      .cal-know li { margin: 0 0 10px; break-inside: avoid; font-size: 1.05rem; line-height: 1.5; color: var(--ink-soft); }
+      .home .cal-options p.cal-foot { max-width: 1240px; margin: 44px auto 0; font-size: .95rem; color: var(--ink-soft); }
+      .cal-foot a { color: inherit; text-decoration: none; }
+    </style>
+  </head>
+  <body class="home inner cal-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="top" data-top>
+      <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><b>KELA</b><span>the voices of the trees with Patti</span></a>
+      <a class="top-book" href="/">Home</a>
+    </header>
+
+    <main id="main">
+      <section class="cal-hero scene-dark" data-theme="dark" aria-labelledby="cal-title">
+        <div class="cal-wrap">
+          <p class="label">New &middot; KELA 2027</p>
+          <h1 id="cal-title">A year of messages<br />from the trees.</h1>
+          <p class="cal-lead">Our minds have been in retrograde long enough. A printable calendar from this December through the next, with a tree and its message for every month. The mind is sacred ground.</p>
+          <p class="cal-jump"><a href="#calendar">Calendar &middot; $8</a> &nbsp;&middot;&nbsp; <a href="#planner">Calendar &amp; Weekly Planner &middot; $15</a></p>
+        </div>
+      </section>
+
+      <section class="cal-options scene-light" data-theme="light" aria-label="Choose your KELA 2027">
+        <div class="cal-grid">
+          <article class="cal-card" id="calendar" data-gallery>
+            <figure class="cal-main"><img src="assets/kela-2027/calendar-01.webp" width="1200" height="900" alt="The KELA 2027 printable calendar: the opening page with the Tree of Life" data-main /></figure>
+            <div class="cal-thumbs">
+              <button type="button" aria-pressed="true" aria-label="Show picture 1"><img src="assets/kela-2027/calendar-01.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 2"><img src="assets/kela-2027/calendar-02.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 3"><img src="assets/kela-2027/calendar-03.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 4"><img src="assets/kela-2027/calendar-04.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 5"><img src="assets/kela-2027/calendar-05.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 6"><img src="assets/kela-2027/calendar-06.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 7"><img src="assets/kela-2027/calendar-07.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 8"><img src="assets/kela-2027/calendar-08.webp" alt="" loading="lazy" /></button>
+            </div>
+            <p class="label">The Calendar</p>
+            <h2>KELA 2027 Calendar</h2>
+            <p class="cal-price">$8</p>
+            <ul>
+              <li>15 printable pages, December 2026 to December 2027</li>
+              <li>A tree and its message for each of the 13 months</li>
+              <li>New and full moons, solstices, equinoxes and eclipses</li>
+              <li>Weekly check-offs and a monthly intention</li>
+              <li>Gold edition and Black-Ink edition</li>
+            </ul>
+            <div class="cal-buy">
+              <div>
+                <a class="cta cta-dark" href="https://buy.stripe.com/6oU5kD4Cf4NN53LgWuc7u08">Buy the Calendar &middot; $8</a>
+                <p class="cal-small">Instant PDF download. Secure checkout by Stripe.</p>
+              </div>
+              <a class="cal-qr" href="https://buy.stripe.com/6oU5kD4Cf4NN53LgWuc7u08" aria-label="Buy the Calendar · $8, scan with your phone">
+                <span class="cal-qr-frame"><img src="assets/kela-2027/qr-calendar.png" width="480" height="480" alt="QR code to buy the Calendar" loading="lazy" /></span>
+                <span class="cal-qr-note">or scan with<br />your phone</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="cal-card" id="planner" data-gallery>
+            <figure class="cal-main"><img src="assets/kela-2027/planner-01.webp" width="1200" height="900" alt="The KELA 2027 Calendar and Weekly Planner: the opening page and a weekly page" data-main /></figure>
+            <div class="cal-thumbs">
+              <button type="button" aria-pressed="true" aria-label="Show picture 1"><img src="assets/kela-2027/planner-01.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 2"><img src="assets/kela-2027/planner-02.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 3"><img src="assets/kela-2027/planner-03.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 4"><img src="assets/kela-2027/planner-04.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 5"><img src="assets/kela-2027/planner-05.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 6"><img src="assets/kela-2027/planner-06.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 7"><img src="assets/kela-2027/planner-07.webp" alt="" loading="lazy" /></button>
+              <button type="button" aria-pressed="false" aria-label="Show picture 8"><img src="assets/kela-2027/planner-08.webp" alt="" loading="lazy" /></button>
+            </div>
+            <p class="label">The Calendar &amp; Weekly Planner</p>
+            <h2>KELA 2027 Calendar &amp; Weekly Planner</h2>
+            <p class="cal-price">$15</p>
+            <ul>
+              <li>72 printable pages, December 2026 to December 2027</li>
+              <li>Everything in the Calendar</li>
+              <li>57 weekly pages, each with its own message from the trees</li>
+              <li>Full dates, &ldquo;Sitting with my tree&rdquo; reflections and weekly intentions</li>
+              <li>Gold edition and Black-Ink edition</li>
+            </ul>
+            <div class="cal-buy">
+              <div>
+                <a class="cta cta-dark" href="https://buy.stripe.com/3cI4gzfgTeoncwd35Ec7u09">Buy the Planner &middot; $15</a>
+                <p class="cal-small">Instant PDF download. Secure checkout by Stripe.</p>
+              </div>
+              <a class="cal-qr" href="https://buy.stripe.com/3cI4gzfgTeoncwd35Ec7u09" aria-label="Buy the Planner · $15, scan with your phone">
+                <span class="cal-qr-frame"><img src="assets/kela-2027/qr-planner.png" width="480" height="480" alt="QR code to buy the Calendar and Weekly Planner" loading="lazy" /></span>
+                <span class="cal-qr-note">or scan with<br />your phone</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="cal-know">
+          <h3>Good to know</h3>
+          <ul>
+            <li>This is a digital download. Nothing will be shipped.</li>
+            <li>Right after checkout, you&rsquo;ll land on your download page.</li>
+            <li>US Letter (8.5 &times; 11 in). Print at &ldquo;Actual size&rdquo; or 100%. On A4, choose &ldquo;Fit to page.&rdquo;</li>
+            <li>Wide margins leave room for a hole punch and binder.</li>
+            <li>Moon and season times are calculated for Pacific Time.</li>
+            <li>For personal use. Please don&rsquo;t share or resell the files.</li>
+            <li>The Tree of Life and tree illustrations were created with the help of AI and finished by Tree Medium.</li>
+            <li>Trouble with your download? Email <a href="mailto:treemedium@proton.me">treemedium@proton.me</a>.</li>
+          </ul>
+        </div>
+
+        <p class="cal-foot"><a href="/">Home</a> &middot; <a href="/book">Book a private reading</a> &middot; <a href="/free">Free from the trees</a> &middot; <a href="/privacy">Privacy</a></p>
+      </section>
+    </main>
+
+    <script>
+      // tap a small picture to show it large
+      document.querySelectorAll("[data-gallery]").forEach(function (card) {
+        var main = card.querySelector("[data-main]");
+        var buttons = card.querySelectorAll(".cal-thumbs button");
+        buttons.forEach(function (b) {
+          b.addEventListener("click", function () {
+            main.src = b.querySelector("img").src;
+            buttons.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -24,7 +24,5 @@ assets/animals/cutouts/
 assets/plants/hibiscus.webp
 assets/oracle-cards/animal/blue-owl-front-home-v2.webp
 assets/products/
-downloads/*
-# Paid KELA calendar files are served from private, hard-to-guess folders.
-!downloads/kela-2027-*/
+downloads/
 social-media/samples/

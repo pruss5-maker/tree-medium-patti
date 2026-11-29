@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Your download | KELA 2027</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#110c16" />
+    <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="simple.css?v=20261127-36" />
+    <link rel="stylesheet" href="home.css?v=20261129-2" />
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="simple.js?v=20261128-3" defer></script>
+    <style>
+      .dl-buttons { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+      .home .free-half.scene-light p.dl-note { margin: 30px 0 0; font-size: 1rem; line-height: 1.55; color: var(--ink-soft); }
+      .home .free-half.scene-light p.dl-left { margin: 0 0 22px; font-size: 1rem; color: var(--gold-ink); }
+      [data-state] { display: none; }
+      [data-show="loading"] [data-state="loading"], [data-show="ok"] [data-state="ok"],
+      [data-show="buyers"] [data-state="buyers"], [data-show="ended"] [data-state="ended"],
+      [data-show="trouble"] [data-state="trouble"] { display: block; }
+    </style>
+  </head>
+  <body class="home inner free-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="top" data-top>
+      <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><b>KELA</b><span>the voices of the trees with Patti</span></a>
+      <a class="top-book" href="/">Home</a>
+    </header>
+
+    <main id="main" data-show="loading">
+      <h1 class="visually-hidden">Your KELA 2027 download</h1>
+      <div class="free-split">
+        <section class="free-half scene-dark" data-theme="dark" aria-labelledby="dl-thanks">
+          <div class="free-col">
+            <p class="label" data-title>KELA 2027</p>
+            <h2 id="dl-thanks">Thank you.</h2>
+            <p class="free-text">Thank you for bringing the trees into your year. Download your files now and save them somewhere safe.</p>
+            <p class="free-text" style="margin-top:0">Our minds have been in retrograde long enough. 🌳</p>
+          </div>
+          <p class="free-foot"><a href="/">Home</a> · <a href="/calendar">KELA 2027</a> · <a href="mailto:treemedium@proton.me">treemedium@proton.me</a></p>
+        </section>
+
+        <section class="free-half scene-light" data-theme="light" aria-labelledby="dl-files">
+          <div class="free-col">
+            <div data-state="loading">
+              <p class="label">One moment</p>
+              <h2 id="dl-files">Finding your order&hellip;</h2>
+            </div>
+
+            <div data-state="ok">
+              <p class="label">Your files</p>
+              <h2>Download.</h2>
+              <p class="free-text">Two editions are included: Gold and Black-Ink.</p>
+              <p class="dl-left" data-left></p>
+              <div class="dl-buttons" data-buttons></div>
+              <p class="dl-note">Print on US Letter paper at &ldquo;Actual size&rdquo; (100%). On A4, choose &ldquo;Fit to page.&rdquo;<br />Trouble downloading? Email <a href="mailto:treemedium@proton.me">treemedium@proton.me</a> and Patti will send your files.</p>
+            </div>
+
+            <div data-state="buyers">
+              <p class="label">KELA 2027</p>
+              <h2>For buyers only.</h2>
+              <p class="free-text">This download page opens right after checkout. If someone shared it with you, you can get your own copy of the calendar here.</p>
+              <a class="cta cta-dark" href="/calendar">See KELA 2027</a>
+              <p class="dl-note">Just bought it and landed here? Email <a href="mailto:treemedium@proton.me">treemedium@proton.me</a> with your receipt and Patti will send your files.</p>
+            </div>
+
+            <div data-state="ended">
+              <p class="label">KELA 2027</p>
+              <h2>This link has ended.</h2>
+              <p class="free-text" data-ended-why>Download links stay open for 14 days and up to 10 downloads.</p>
+              <p class="dl-note">Need your files again? Email <a href="mailto:treemedium@proton.me">treemedium@proton.me</a> with your receipt and Patti will send them.</p>
+            </div>
+
+            <div data-state="trouble">
+              <p class="label">KELA 2027</p>
+              <h2>Almost there.</h2>
+              <p class="free-text">We couldn&rsquo;t open your download just now. Please refresh this page in a minute.</p>
+              <p class="dl-note">Still stuck? Email <a href="mailto:treemedium@proton.me">treemedium@proton.me</a> with your receipt and Patti will send your files.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var main = document.querySelector("main");
+        var show = function (s) { main.setAttribute("data-show", s); };
+        var id = new URLSearchParams(location.search).get("session_id") || "";
+        if (!/^cs_(live|test)_/.test(id)) { show("buyers"); return; }
+        fetch("/api/kela-download?session_id=" + encodeURIComponent(id), { cache: "no-store" })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (d) {
+            if (d.title) document.querySelector("[data-title]").textContent = d.title;
+            if (d.ok) {
+              var box = document.querySelector("[data-buttons]");
+              d.files.forEach(function (f) {
+                var a = document.createElement("a");
+                a.className = f.key === "zip" ? "" : "cta cta-dark";
+                a.href = "/api/kela-download?session_id=" + encodeURIComponent(id) + "&file=" + f.key;
+                a.textContent = f.key === "zip" ? "or download both as a zip" : f.label;
+                if (f.key === "zip") { var p = document.createElement("p"); p.className = "dl-note"; p.style.margin = "4px 0 0"; p.appendChild(a); box.appendChild(p); }
+                else box.appendChild(a);
+              });
+              var until = new Date(d.expiresAt).toLocaleDateString(undefined, { month: "long", day: "numeric" });
+              document.querySelector("[data-left]").textContent =
+                d.remaining + " download" + (d.remaining === 1 ? "" : "s") + " left on this link, open until " + until + ".";
+              show("ok");
+            } else if (d.reason === "expired" || d.reason === "limit") {
+              if (d.reason === "limit") document.querySelector("[data-ended-why]").textContent = "This order's link has reached its 10 downloads.";
+              show("ended");
+            } else if (d.reason === "unknown" || d.reason === "unpaid" || d.reason === "other" || d.reason === "missing") {
+              show("buyers");
+            } else {
+              show("trouble");
+            }
+          })
+          .catch(function () { show("trouble"); });
+      })();
+    </script>
+  </body>
+</html>

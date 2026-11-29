@@ -2,6 +2,21 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/private/:path*",
+      "destination": "/calendar",
+      "permanent": false
+    },
+    {
+      "source": "/kela-2027-calendar-ea0f8239d739",
+      "destination": "/kela-download",
+      "permanent": false
+    },
+    {
+      "source": "/kela-2027-planner-a1205e723fcb",
+      "destination": "/kela-download",
+      "permanent": false
+    },
+    {
       "source": "/tree-medium-patti",
       "destination": "/",
       "permanent": true
@@ -99,7 +114,7 @@
   ],
   "headers": [
     {
-      "source": "/kela-2027-(.*)",
+      "source": "/(kela-download|kela-orders)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -108,15 +123,6 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
-        }
-      ]
-    },
-    {
-      "source": "/downloads/kela-2027-(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow, noarchive"
         }
       ]
     },
@@ -168,5 +174,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/kela-download.js": {
+      "includeFiles": "private/kela-2027/**"
+    }
+  }
 }

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calendar downloads | Private</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#110c16" />
+    <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="simple.css?v=20261127-36" />
+    <link rel="stylesheet" href="home.css?v=20261129-2" />
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="simple.js?v=20261128-3" defer></script>
+    <style>
+      .ko-wrap { max-width: 980px; margin: 0 auto; }
+      .ko-table { width: 100%; border-collapse: collapse; margin-top: 26px; font-size: 1.08rem; }
+      .ko-table th { text-align: left; font-weight: 600; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; padding: 0 10px 10px 0; border-bottom: 1px solid var(--rule-light); }
+      .ko-table td { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--rule-light); vertical-align: top; }
+      .ko-flag { color: #9a3b2c; font-weight: 600; }
+      .home .ko-wrap p.ko-help { font-size: 1rem; color: var(--ink-soft); line-height: 1.55; margin: 18px 0 0; }
+    </style>
+  </head>
+  <body class="home inner names-page">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="top" data-top>
+      <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><b>KELA</b><span>the voices of the trees with Patti</span></a>
+      <a class="top-book" href="/">Home</a>
+    </header>
+
+    <main id="main">
+      <section class="scene scene-dark names-login" data-theme="dark" data-login aria-labelledby="ko-title">
+        <div class="scene-inner narrow">
+          <p class="label">Private · only for Patti</p>
+          <h1 id="ko-title">Calendar downloads.</h1>
+          <form class="names-form" data-form>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+            <button class="cta cta-light" type="submit">Open</button>
+            <p class="names-status" role="status" data-status></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="page-body scene-light names-block" data-theme="light" data-results hidden aria-labelledby="ko-list">
+        <div class="ko-wrap">
+          <p class="label">KELA 2027 · website orders</p>
+          <h2 id="ko-list">Who downloaded</h2>
+          <p class="ko-help" data-keynote></p>
+          <table class="ko-table">
+            <thead><tr><th>Order</th><th>Product</th><th>Bought</th><th>Downloads</th><th>Places</th><th>Last</th></tr></thead>
+            <tbody data-rows></tbody>
+          </table>
+          <p class="ko-help" data-empty hidden>No downloads yet.</p>
+          <p class="ko-help">Each order can download up to 10 times within 14 days. &ldquo;Places&rdquo; counts different internet connections that used the same order. One buyer usually shows 1&ndash;3 (home, phone, work). Many more than that, marked in red, may mean the link was shared.</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var form = document.querySelector("[data-form]");
+        var status = document.querySelector("[data-status]");
+        var fmt = function (t) { return t ? new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""; };
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          status.textContent = "Opening…";
+          fetch("/api/kela-orders", { headers: { "x-names-password": form.password.value }, cache: "no-store" })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (!d.ok) { status.textContent = d.message || "Couldn’t open."; return; }
+              document.querySelector("[data-login]").hidden = true;
+              document.querySelector("[data-results]").hidden = false;
+              document.querySelector("[data-keynote]").textContent = d.keySet ? "" : "Setup step left: the Stripe read-only key hasn’t been added in Vercel yet, so downloads can’t be checked.";
+              var rows = document.querySelector("[data-rows]");
+              d.orders.forEach(function (o) {
+                var tr = document.createElement("tr");
+                var flag = o.places >= 4 || o.downloads >= 8;
+                [["…" + o.code], [o.product === "planner" ? "Planner ($15)" : "Calendar ($8)"], [fmt(o.bought)],
+                 [o.downloads + " / 10"], [String(o.places), flag], [fmt(o.last)]].forEach(function (c) {
+                  var td = document.createElement("td"); td.textContent = c[0]; if (c[1]) td.className = "ko-flag"; tr.appendChild(td);
+                });
+                rows.appendChild(tr);
+              });
+              document.querySelector("[data-empty]").hidden = d.orders.length > 0;
+            })
+            .catch(function () { status.textContent = "Couldn’t open right now."; });
+        });
+      })();
+    </script>
+  </body>
+</html>

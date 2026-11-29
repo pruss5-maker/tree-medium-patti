@@ -186,6 +186,7 @@
   .home main > .scene-split, .home main > .scene-triptych { padding: 0; }
   .home main > .scene-split { grid-template-columns: 1fr; }
   .split-photo { min-height: 72svh; }
+  .split-photo img { object-position: center 47%; }
   .split-copy { padding: 64px 24px 80px; }
   .numbers { grid-template-columns: 1fr; margin: 40px auto 48px; }
   .numbers div { padding: 28px 0; }
@@ -298,7 +299,7 @@
   .between-pair { margin-top: 22px; }
 }
 @media (max-width: 860px) {
-  .split-photo { min-height: 34svh; }
+  .split-photo { min-height: 41svh; }
   .split-copy { padding: 30px 24px 40px; }
   .split-copy .label { margin-bottom: 1.2em; }
   .split-copy h2 { font-size: 2rem; margin-bottom: 0.35em; }
@@ -318,7 +319,7 @@
   .label { margin-bottom: 1.2em; }
   .home .scene p { font-size: 1.04rem; }
   .home .scene .lead, .home .reading-sub { font-size: 1.08rem; }
-  .split-photo { min-height: 27svh; }
+  .split-photo { min-height: 33svh; }
   .split-copy { padding: 22px 22px 30px; }
   .split-copy h2 { font-size: 1.8rem; }
   .home .split-copy .lead { font-size: 1.04rem; }

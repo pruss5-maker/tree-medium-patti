@@ -51,7 +51,7 @@ async function lookUpOrder(sessionId) {
   if (!["paid", "no_payment_required"].includes(s.payment_status)) return { reason: "unpaid" };
   const names = ((s.line_items && s.line_items.data) || []).map((li) => li.description || "").join(" ");
   // Stripe product names may say "Calendar" or "Calender"
-  const product = /planner/i.test(names) ? "planner" : /calend[ae]r|kela/i.test(names) ? "calendar" : null;
+  const product = /planner/i.test(names) ? "planner" : /calend[ae]r/i.test(names) ? "calendar" : null;
   if (!product) return { reason: "other" };
   return { product, created: s.created };
 }

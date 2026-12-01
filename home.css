@@ -721,3 +721,14 @@
   .home .top-book { font-size: 0.74rem; letter-spacing: 0.14em; padding: 9px 11px; }
 }
 @media (max-width: 345px) { .home .brand b { font-size: 1.15rem; letter-spacing: 0.14em; } .top-links { gap: 10px; } .top-free { letter-spacing: 0.04em; } }
+
+/* Patti's portrait: always show the whole photo (face and bird), never a crop */
+.home main > .scene-split { grid-template-columns: auto minmax(0, 1fr); }
+.split-photo { height: calc(100svh - 72px); margin-top: 72px; align-self: start; min-height: 0; aspect-ratio: 1100 / 1400; max-width: 58vw; }
+.split-photo::before { display: none; } /* the photo starts below the 72px header, so nothing covers it */
+@media (max-width: 860px) {
+  .home main > .scene-split { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+  .split-photo { height: auto; min-height: 0; aspect-ratio: auto; max-width: none; margin-top: 0; padding-top: 72px; }
+  .split-photo::before { display: none; }
+  .split-photo img { position: static; display: block; width: 100%; height: auto; max-height: calc(100svh - 72px); object-fit: contain; }
+}

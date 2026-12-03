@@ -70,14 +70,44 @@
     document.querySelector('[data-count="drawing"]').textContent = `${drawing.length} ${drawing.length === 1 ? "entry" : "entries"}`;
     document.querySelector('[data-list="drawing"]').replaceChildren(...drawing.map((entry) => {
       const li = el("li", "", null);
-      li.append(el("span", "names-first", `${entry.first} ${entry.initial}.`), el("span", "names-email", entry.email));
+      const done = el("button", "names-done", "Done");
+      done.type = "button";
+      done.addEventListener("click", () => {
+        if (confirm(`Mark ${entry.first} ${entry.initial}. as done and take them off this list?`)) change({ action: "remove", entry });
+      });
+      li.append(el("span", "names-first", `${entry.first} ${entry.initial}.`), el("span", "names-email", entry.email), done);
       return li;
     }));
     document.querySelector('[data-empty="drawing"]').hidden = drawing.length > 0;
     document.querySelector("[data-pick]").hidden = drawing.length === 0;
+    document.querySelector("[data-clear]").hidden = drawing.length === 0;
     document.querySelector("[data-winner]").hidden = true;
     document.querySelector('[data-copy="winner-email"]').hidden = true;
   }
+
+  // Remove one drawing entry, or clear the week's whole drawing list, then reload.
+  async function change(body) {
+    status.textContent = "";
+    const note = document.querySelector('[data-copied="winner-email"]');
+    try {
+      const response = await fetch("/api/names", {
+        method: "POST",
+        headers: { "x-names-password": sessionStorage.getItem(KEY) || "", "Content-Type": "application/json" },
+        body: JSON.stringify({ ...body, week: data.drawing.week }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) { note.textContent = result.message || "Couldn’t change the list. Please try again."; return; }
+      chosen.drawing = data.drawing.week;
+      await load();
+    } catch {
+      note.textContent = "Couldn’t reach the site. Check your connection and try again.";
+    }
+  }
+
+  document.querySelector("[data-clear]").addEventListener("click", () => {
+    const count = data.drawing.entries.length;
+    if (confirm(`Clear all ${count} ${count === 1 ? "entry" : "entries"} from this week’s drawing list? This can’t be undone.`)) change({ action: "clear" });
+  });
 
   const copy = async (text, which) => {
     const note = document.querySelector(`[data-copied="${which}"]`);

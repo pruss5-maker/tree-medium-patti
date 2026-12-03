@@ -682,6 +682,7 @@
 .names-entries { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px 48px; }
 .names-entries li { padding: 8px 0 12px; border-bottom: 1px solid var(--rule-dark); }
 .names-email { display: block; margin-top: 4px; font: 400 1rem/1.3 var(--serif); color: var(--night-soft); word-break: break-all; }
+.names-done { margin-top: 8px; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid currentColor; font: 400 1rem/1.3 var(--serif); letter-spacing: .08em; color: inherit; cursor: pointer; }
 .home .names-block p.names-empty { margin: 0; font: italic 400 1.4rem/1.4 var(--serif); opacity: 0.75; }
 
 .names-tools { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; margin-top: clamp(32px, 5vh, 48px); }

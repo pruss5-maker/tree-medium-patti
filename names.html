@@ -9,10 +9,10 @@
     <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="simple.css?v=20261127-36" />
-    <link rel="stylesheet" href="home.css?v=20261203-1" />
+    <link rel="stylesheet" href="home.css?v=20261203-3" />
     <script>document.documentElement.classList.add("js");</script>
     <script src="simple.js?v=20261128-3" defer></script>
-    <script src="names.js?v=20261203-1" defer></script>
+    <script src="names.js?v=20261203-3" defer></script>
   </head>
   <body class="home inner names-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -46,11 +46,13 @@
                 <span class="names-count" data-count="clearing"></span>
               </div>
             </div>
+            <label class="names-toggle names-select-all" data-select-all-wrap="clearing" hidden><input type="checkbox" data-select-all="clearing" /> Select all</label>
             <ol class="names-big" data-list="clearing"></ol>
             <p class="names-empty" data-empty="clearing" hidden>No names yet for this week.</p>
             <div class="names-tools">
               <label class="names-toggle"><input type="checkbox" data-show-notes /> Show private notes</label>
               <button class="cta cta-dark" type="button" data-copy="clearing-emails">Copy reminder emails</button>
+              <button class="cta cta-dark" type="button" data-clear="clearing" hidden>Clear checked</button>
               <span class="names-copied" data-copied="clearing-emails" role="status"></span>
             </div>
           </div>
@@ -71,12 +73,13 @@
               <p class="names-winner-name" data-winner-name></p>
               <p class="names-winner-email" data-winner-email></p>
             </div>
+            <label class="names-toggle names-select-all" data-select-all-wrap="drawing" hidden><input type="checkbox" data-select-all="drawing" /> Select all</label>
             <ol class="names-entries" data-list="drawing"></ol>
             <p class="names-empty" data-empty="drawing" hidden>No entries yet for this week.</p>
             <div class="names-tools">
               <button class="cta cta-light" type="button" data-pick>Pick a random winner</button>
               <button class="cta cta-light" type="button" data-copy="winner-email" hidden>Copy winner’s email</button>
-              <button class="cta cta-light" type="button" data-clear hidden>Clear this list</button>
+              <button class="cta cta-light" type="button" data-clear="drawing" hidden>Clear checked</button>
               <span class="names-copied" data-copied="winner-email" role="status"></span>
             </div>
             <p class="names-lock"><button type="button" data-lock>Lock this page</button></p>

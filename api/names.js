@@ -40,23 +40,23 @@ module.exports = async (req, res) => {
   }
 };
 
-// Patti marks a drawing entry done (removes it) or clears a whole week's drawing list.
-// Removed people can enter again, so their email comes off that week's one-entry-per-week list too.
+// Patti clears the names she has checked off, from the Clearing or the Drawing list.
+// Removed drawing entrants can enter again, so their email comes off that week's one-entry-per-week list too.
 async function change(req, res) {
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   body = body || {};
   const week = body.week;
   if (!DAY.test(week || "")) return send(res, 400, { ok: false, message: "Unknown week." });
-  const list = `drawing:${week}`, emails = `drawing-emails:${week}`;
-  if (body.action === "clear") {
-    await redis([["DEL", list], ["DEL", emails]]);
-    return send(res, 200, { ok: true });
-  }
-  if (body.action === "remove" && body.entry && typeof body.entry === "object") {
-    const [removed] = await redis([["LREM", list, 1, JSON.stringify(body.entry)]]);
-    if (removed && body.entry.email) await redis([["SREM", emails, body.entry.email]]);
-    return send(res, 200, { ok: true, removed });
+  const kind = body.kind;
+  if (kind !== "clearing" && kind !== "drawing") return send(res, 400, { ok: false, message: "Unknown list." });
+  const list = `${kind}:${week}`, emails = `drawing-emails:${week}`;
+  const entries = Array.isArray(body.entries) ? body.entries.filter((e) => e && typeof e === "object").slice(0, 500) : [];
+  if (body.action === "remove" && entries.length) {
+    const removed = await redis(entries.map((e) => ["LREM", list, 1, JSON.stringify(e)]));
+    const gone = entries.filter((e, i) => kind === "drawing" && removed[i] && typeof e.email === "string").map((e) => ["SREM", emails, e.email]);
+    if (gone.length) await redis(gone);
+    return send(res, 200, { ok: true, removed: removed.filter(Boolean).length });
   }
   return send(res, 400, { ok: false, message: "Unknown change." });
 }

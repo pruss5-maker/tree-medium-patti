@@ -54,11 +54,10 @@
 
     const clearing = data.clearing.entries;
     document.querySelector('[data-count="clearing"]').textContent = `${clearing.length} ${clearing.length === 1 ? "name" : "names"}`;
-    document.querySelector('[data-list="clearing"]').replaceChildren(...clearing.map((entry) => {
-      const li = el("li", "", null);
-      li.append(el("span", "names-first", entry.first));
-      if (showNotes && entry.wish) li.append(el("span", "names-note", entry.wish));
-      return li;
+    document.querySelector('[data-list="clearing"]').replaceChildren(...clearing.map((entry, i) => {
+      const parts = [el("span", "names-first", entry.first)];
+      if (showNotes && entry.wish) parts.push(el("span", "names-note", entry.wish));
+      return pickRow(i, parts);
     }));
     document.querySelector('[data-empty="clearing"]').hidden = clearing.length > 0;
     const reminders = [...new Set(clearing.map((e) => e.email).filter(Boolean))];
@@ -68,46 +67,77 @@
 
     const drawing = data.drawing.entries;
     document.querySelector('[data-count="drawing"]').textContent = `${drawing.length} ${drawing.length === 1 ? "entry" : "entries"}`;
-    document.querySelector('[data-list="drawing"]').replaceChildren(...drawing.map((entry) => {
-      const li = el("li", "", null);
-      const done = el("button", "names-done", "Done");
-      done.type = "button";
-      done.addEventListener("click", () => {
-        if (confirm(`Mark ${entry.first} ${entry.initial}. as done and take them off this list?`)) change({ action: "remove", entry });
-      });
-      li.append(el("span", "names-first", `${entry.first} ${entry.initial}.`), el("span", "names-email", entry.email), done);
-      return li;
-    }));
+    document.querySelector('[data-list="drawing"]').replaceChildren(...drawing.map((entry, i) =>
+      pickRow(i, [el("span", "names-first", `${entry.first} ${entry.initial}.`), el("span", "names-email", entry.email)])));
     document.querySelector('[data-empty="drawing"]').hidden = drawing.length > 0;
     document.querySelector("[data-pick]").hidden = drawing.length === 0;
-    document.querySelector("[data-clear]").hidden = drawing.length === 0;
+    for (const kind of KINDS) {
+      document.querySelector(`[data-select-all="${kind}"]`).checked = false;
+      document.querySelector(`[data-select-all-wrap="${kind}"]`).hidden = data[kind].entries.length === 0;
+      updateClear(kind);
+    }
     document.querySelector("[data-winner]").hidden = true;
     document.querySelector('[data-copy="winner-email"]').hidden = true;
   }
 
-  // Remove one drawing entry, or clear the week's whole drawing list, then reload.
-  async function change(body) {
+  // Checkboxes on both lists. Each list's Clear button counts its checked names and only shows when one is checked.
+  const KINDS = ["clearing", "drawing"];
+  const NOTE = { clearing: "clearing-emails", drawing: "winner-email" };
+  const LIST_NAME = { clearing: "Clearing", drawing: "drawing" };
+  function pickRow(index, parts) {
+    const li = el("li", "names-pick", null);
+    const label = el("label", "", null);
+    const box = el("input", "", null);
+    box.type = "checkbox";
+    box.dataset.entry = String(index);
+    const who = el("span", "", null);
+    who.append(...parts);
+    label.append(box, who);
+    li.append(label);
+    return li;
+  }
+  const checkedEntries = (kind) => [...document.querySelectorAll(`[data-list="${kind}"] input:checked`)].map((box) => data[kind].entries[Number(box.dataset.entry)]);
+  function updateClear(kind) {
+    const count = checkedEntries(kind).length;
+    const button = document.querySelector(`[data-clear="${kind}"]`);
+    button.hidden = count === 0;
+    button.textContent = `Clear ${count} checked`;
+    const boxes = document.querySelectorAll(`[data-list="${kind}"] input`);
+    document.querySelector(`[data-select-all="${kind}"]`).checked = boxes.length > 0 && count === boxes.length;
+  }
+
+  // Remove the checked names from one list, then reload.
+  async function change(kind, entries) {
     status.textContent = "";
-    const note = document.querySelector('[data-copied="winner-email"]');
+    const note = document.querySelector(`[data-copied="${NOTE[kind]}"]`);
     try {
       const response = await fetch("/api/names", {
         method: "POST",
         headers: { "x-names-password": sessionStorage.getItem(KEY) || "", "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body, week: data.drawing.week }),
+        body: JSON.stringify({ action: "remove", kind, week: data[kind].week, entries }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) { note.textContent = result.message || "Couldn’t change the list. Please try again."; return; }
-      chosen.drawing = data.drawing.week;
+      chosen[kind] = data[kind].week;
       await load();
     } catch {
       note.textContent = "Couldn’t reach the site. Check your connection and try again.";
     }
   }
 
-  document.querySelector("[data-clear]").addEventListener("click", () => {
-    const count = data.drawing.entries.length;
-    if (confirm(`Clear all ${count} ${count === 1 ? "entry" : "entries"} from this week’s drawing list? This can’t be undone.`)) change({ action: "clear" });
-  });
+  for (const kind of KINDS) {
+    document.querySelector(`[data-list="${kind}"]`).addEventListener("change", () => updateClear(kind));
+    document.querySelector(`[data-select-all="${kind}"]`).addEventListener("change", (event) => {
+      document.querySelectorAll(`[data-list="${kind}"] input`).forEach((box) => { box.checked = event.target.checked; });
+      updateClear(kind);
+    });
+    document.querySelector(`[data-clear="${kind}"]`).addEventListener("click", () => {
+      const entries = checkedEntries(kind);
+      if (!entries.length) return;
+      const who = entries.map((e) => (kind === "drawing" ? `${e.first} ${e.initial}.` : e.first)).join(", ");
+      if (confirm(`Clear ${who} from this week’s ${LIST_NAME[kind]} list? This can’t be undone.`)) change(kind, entries);
+    });
+  }
 
   const copy = async (text, which) => {
     const note = document.querySelector(`[data-copied="${which}"]`);

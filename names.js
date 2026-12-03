@@ -9,7 +9,7 @@
   const chosen = { clearing: "", drawing: "" };
   let data = null;
 
-  const dayLabel = (day, weekday) => `${weekday}, ${new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }).format(new Date(`${day}T12:00:00Z`))}`;
+  const dayLabel = (day, weekday, shift = 0) => `${weekday}, ${new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }).format(new Date(Date.parse(`${day}T12:00:00Z`) + shift * 86400000))}`;
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text != null ? { textContent: text } : {});
 
   async function load() {
@@ -37,10 +37,10 @@
     }
   }
 
-  function fillWeeks(kind, weekday) {
+  function fillWeeks(kind, weekday, shift = 0) {
     const select = document.querySelector(`[data-week="${kind}"]`);
     select.replaceChildren(...data[kind].weeks.map((day) => {
-      const option = el("option", "", dayLabel(day, weekday));
+      const option = el("option", "", dayLabel(day, weekday, shift));
       option.value = day;
       option.selected = day === data[kind].week;
       return option;
@@ -50,7 +50,7 @@
   function render() {
     const showNotes = document.querySelector("[data-show-notes]").checked;
     fillWeeks("clearing", "Wednesday");
-    fillWeeks("drawing", "Sunday");
+    fillWeeks("drawing", "Week ending Saturday", -1);
 
     const clearing = data.clearing.entries;
     document.querySelector('[data-count="clearing"]').textContent = `${clearing.length} ${clearing.length === 1 ? "name" : "names"}`;

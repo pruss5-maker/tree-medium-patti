@@ -65,7 +65,7 @@ const AMAZON_TAG = "treemedium-20";
   });
 })();
 
-/* Free weekly gifts: the Sunday reading drawing (/win) and the Wednesday clearing list (/clearing).
+/* Free weekly gifts: the free reading drawing (/win) and the Wednesday clearing list (/clearing).
    1. Saved to the site's own private list (api/entry.js), which Patti reads at /names,
       once the free storage is connected in Vercel.
    2. Until then (or if that fails), emailed to Patti through FormSubmit.
@@ -86,14 +86,16 @@ const FORM_INBOX = "pruss5@gmail.com";
   const emailOk = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
   const nameOk = (value) => /^[\p{L}][\p{L}'’.\- ]{0,29}$/u.test(value);
 
-  // Pacific Time. Drawing: entries close Saturday 11:59 p.m., winner drawn Sunday.
+  // Pacific Time. Drawing: each week runs Sunday through Saturday 11:59 p.m.; winners drawn any day.
   // Clearing: names received through Tuesday go into that Wednesday's recording.
   const zone = "America/Los_Angeles";
   const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const target = kind === "drawing" ? 0 : 3;
   const today = days.indexOf(new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short" }).format(new Date()));
   const when = new Date(Date.now() + ((target - today + 7) % 7 || 7) * 86400000);
-  const dayLabel = `${kind === "drawing" ? "Sunday" : "Wednesday"}, ${new Intl.DateTimeFormat("en-US", { timeZone: zone, month: "long", day: "numeric" }).format(when)}`;
+  const dayLabel = kind === "drawing"
+    ? `week ending Saturday, ${new Intl.DateTimeFormat("en-US", { timeZone: zone, month: "long", day: "numeric" }).format(new Date(when - 86400000))}`
+    : `Wednesday, ${new Intl.DateTimeFormat("en-US", { timeZone: zone, month: "long", day: "numeric" }).format(when)}`;
   document.querySelectorAll("[data-day]").forEach((el) => { el.textContent = dayLabel; });
 
   // Read what was typed, or return a friendly problem to show.

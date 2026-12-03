@@ -32,7 +32,8 @@ function pacificToday() {
   return { y: +parts.year, m: +parts.month, d: +parts.day, dow: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(parts.weekday) };
 }
 
-// The week a list belongs to, as "YYYY-MM-DD": the clearing's Wednesday or the drawing's Sunday.
+// The week a list belongs to, as "YYYY-MM-DD": the clearing's Wednesday, or for the drawing
+// the Sunday right after its Sunday-through-Saturday week.
 // New entries made on the day itself go to the following week (that day's list is closed);
 // Patti's private page shows that day's list on the day itself.
 function weekFor(kind, { includeToday = false } = {}) {

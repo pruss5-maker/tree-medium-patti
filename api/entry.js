@@ -1,4 +1,4 @@
-// Saves one entry from /clearing (Wednesday Clearing) or /win (Sunday drawing).
+// Saves one entry from /clearing (Wednesday Clearing) or /win (free reading drawing).
 const { ready, redis, weekFor, clientIp, send, KEEP_SECONDS } = require("./_store");
 
 const clean = (v, max) => String(v ?? "").trim().replace(/\s+/g, " ").slice(0, max);

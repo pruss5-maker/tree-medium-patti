@@ -1,4 +1,4 @@
-/* Tree Medium Patti: booking form (on /book) + cookie-free Vercel analytics. */
+/* Tree Medium Patti: cookie-free Vercel analytics, free-reading requests, and the weekly free gifts. */
 
 /* Amazon Associates tracking ID (e.g. "treemedium-20"). Leave empty until Patti's account is approved. */
 const AMAZON_TAG = "treemedium-20";
@@ -14,58 +14,13 @@ const AMAZON_TAG = "treemedium-20";
     document.head.append(analytics);
   }
 
-  // Old booking links (/#book, /#booking-terms) now go to the dedicated booking page.
-  if (["#book", "#booking-terms"].includes(window.location.hash) && !window.location.pathname.startsWith("/book")) {
-    window.location.replace("/book");
-    return;
+  // Old booking links (/#book, /#booking-terms) now go to the free reading request page.
+  if (["#book", "#booking-terms"].includes(window.location.hash) && !window.location.pathname.startsWith("/reading")) {
+    window.location.replace("/reading");
   }
-
-  const paymentUrl = "https://buy.stripe.com/28E5kDecPeon1Rz6hQc7u05";
-  const payLabel = 'Continue to Payment <span class="pay-price">$44</span>';
-  const form = document.querySelector("[data-form]");
-  const status = document.querySelector("[data-status]");
-  const pay = document.querySelector("[data-pay]");
-  if (!form || !status || !pay) return;
-
-  const clean = (value) => value.trim().replace(/\s+/g, " ");
-
-  form.addEventListener("input", () => { status.textContent = ""; });
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const first = clean(form.elements.first.value);
-    const initial = clean(form.elements.initial.value).replace(/\.$/, "").toLocaleUpperCase("en-US");
-    const email = form.elements.email.value.trim();
-
-    let problem = "";
-    if (!/^[\p{L}][\p{L}'’.\- ]{0,29}$/u.test(first)) problem = "Please add your first name.";
-    else if (!/^\p{L}$/u.test(initial)) problem = "Please add the first letter of your last name.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) problem = "Please check your email address. Your reading is sent there.";
-    else if (!form.elements.agree.checked) problem = "Please tick the box to agree to the booking terms.";
-    if (problem) {
-      status.textContent = problem;
-      return;
-    }
-
-    pay.disabled = true;
-    pay.textContent = "Opening secure payment…";
-    // Stripe's client_reference_id allows only letters, numbers, dashes and underscores,
-    // so "John S." becomes "John-S". Patti sees it on the payment notification.
-    const reference = `${first}-${initial}`
-      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^A-Za-z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "tree-reading";
-    window.location.assign(`${paymentUrl}?client_reference_id=${encodeURIComponent(reference)}&prefilled_email=${encodeURIComponent(email)}`);
-  });
-
-  // Coming back from Stripe with the Back button restores the page; unstick the button.
-  window.addEventListener("pageshow", (event) => {
-    if (!event.persisted) return;
-    pay.disabled = false;
-    pay.innerHTML = payLabel;
-  });
 })();
 
-/* Free weekly gifts: the free reading drawing (/win) and the Wednesday clearing list (/clearing).
+/* Free gifts: reading requests (/reading), the free reading drawing (/win), and the Wednesday clearing list (/clearing).
    1. Saved to the site's own private list (api/entry.js), which Patti reads at /names,
       once the free storage is connected in Vercel.
    2. Until then (or if that fails), emailed to Patti through FormSubmit.
@@ -77,7 +32,7 @@ const FORM_INBOX = "pruss5@gmail.com";
 (() => {
   const form = document.querySelector("[data-weekly]");
   if (!form) return;
-  const kind = form.dataset.weekly; // "drawing" or "clearing"
+  const kind = form.dataset.weekly; // "request", "drawing" or "clearing"
   const status = form.querySelector("[data-status]");
   const button = form.querySelector("[data-enter]");
   const buttonLabel = button.textContent;
@@ -103,6 +58,18 @@ const FORM_INBOX = "pruss5@gmail.com";
     const e = form.elements;
     const first = clean(e.first.value);
     const email = e.email.value.trim();
+    if (kind === "request") {
+      const initial = clean(e.initial.value).replace(/\.$/, "").toLocaleUpperCase("en-US");
+      if (!nameOk(first)) return { problem: "Please add your first name." };
+      if (!/^\p{L}$/u.test(initial)) return { problem: "Please add the first letter of your last name." };
+      if (!emailOk(email)) return { problem: "Please check your email address. That’s where Patti sends your reading." };
+      if (!e.agree.checked) return { problem: "Please tick the box to send your request." };
+      return {
+        payload: { kind, first, initial, email, agree: true },
+        subject: `Free reading request: ${first} ${initial}.`,
+        fields: { name: `${first} ${initial}.`, email, request: "Free reading (by donation)", agreed: "18+, agrees to the terms" },
+      };
+    }
     if (kind === "drawing") {
       const initial = clean(e.initial.value).replace(/\.$/, "").toLocaleUpperCase("en-US");
       if (!nameOk(first)) return { problem: "Please add your first name." };
@@ -144,7 +111,7 @@ const FORM_INBOX = "pruss5@gmail.com";
 
     status.textContent = "";
     button.disabled = true;
-    button.textContent = kind === "drawing" ? "Entering…" : "Adding…";
+    button.textContent = { request: "Sending…", drawing: "Entering…" }[kind] || "Adding…";
     try {
       const saved = await fetch("/api/entry", {
         method: "POST",
@@ -378,4 +345,28 @@ if (AMAZON_TAG) {
     });
   }, { threshold: 0.18 });
   targets.forEach((el) => io.observe(el));
+})();
+
+/* Tree watermarks: each branch drifts and sways a little as its scene scrolls past. */
+(() => {
+  const branches = [...document.querySelectorAll("[data-branch]")];
+  if (!branches.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const vh = window.innerHeight;
+    for (const branch of branches) {
+      const box = branch.parentElement.getBoundingClientRect();
+      if (box.bottom < -vh || box.top > 2 * vh) continue;
+      // -1 when the scene is a screen below, 0 when centered, +1 a screen above.
+      const t = Math.max(-1.5, Math.min(1.5, (vh / 2 - (box.top + box.height / 2)) / vh));
+      const center = branch.classList.contains("branch-center");
+      branch.style.setProperty("--y", `${(t * (center ? -40 : -90)).toFixed(1)}px`);
+      branch.style.setProperty("--sway", `${(t * (center ? 8 : 7)).toFixed(2)}deg`);
+    }
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  update();
 })();

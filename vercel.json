@@ -2,6 +2,16 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/book",
+      "destination": "/reading",
+      "permanent": false
+    },
+    {
+      "source": "/win",
+      "destination": "/reading",
+      "permanent": false
+    },
+    {
       "source": "/private/:path*",
       "destination": "/calendar",
       "permanent": false

@@ -71,6 +71,13 @@
       pickRow(i, [el("span", "names-first", `${entry.first} ${entry.initial}.`), el("span", "names-email", entry.email)])));
     document.querySelector('[data-empty="drawing"]').hidden = drawing.length > 0;
     document.querySelector("[data-pick]").hidden = drawing.length === 0;
+    const requests = data.request.entries;
+    const when = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" }).format(new Date(iso));
+    document.querySelector('[data-count="request"]').textContent = `${requests.length} ${requests.length === 1 ? "request" : "requests"}`;
+    document.querySelector('[data-list="request"]').replaceChildren(...requests.map((entry, i) =>
+      pickRow(i, [el("span", "names-first", `${entry.first} ${entry.initial}.`), el("span", "names-email", `${entry.email} · ${when(entry.at)}`)])));
+    document.querySelector('[data-empty="request"]').hidden = requests.length > 0;
+
     for (const kind of KINDS) {
       document.querySelector(`[data-select-all="${kind}"]`).checked = false;
       document.querySelector(`[data-select-all-wrap="${kind}"]`).hidden = data[kind].entries.length === 0;
@@ -81,9 +88,9 @@
   }
 
   // Checkboxes on both lists. Each list's Clear button counts its checked names and only shows when one is checked.
-  const KINDS = ["clearing", "drawing"];
-  const NOTE = { clearing: "clearing-emails", drawing: "winner-email" };
-  const LIST_NAME = { clearing: "Clearing", drawing: "drawing" };
+  const KINDS = ["request", "clearing", "drawing"];
+  const NOTE = { request: "request-emails", clearing: "clearing-emails", drawing: "winner-email" };
+  const LIST_NAME = { request: "Reading requests", clearing: "Clearing", drawing: "drawing" };
   function pickRow(index, parts) {
     const li = el("li", "names-pick", null);
     const label = el("label", "", null);
@@ -102,6 +109,11 @@
     const button = document.querySelector(`[data-clear="${kind}"]`);
     button.hidden = count === 0;
     button.textContent = `Clear ${count} checked`;
+    if (kind === "request") {
+      const copyButton = document.querySelector('[data-copy="request-emails"]');
+      copyButton.hidden = count === 0;
+      copyButton.textContent = `Copy ${count} checked ${count === 1 ? "email" : "emails"}`;
+    }
     const boxes = document.querySelectorAll(`[data-list="${kind}"] input`);
     document.querySelector(`[data-select-all="${kind}"]`).checked = boxes.length > 0 && count === boxes.length;
   }
@@ -118,7 +130,7 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) { note.textContent = result.message || "Couldn’t change the list. Please try again."; return; }
-      chosen[kind] = data[kind].week;
+      if (kind !== "request") chosen[kind] = data[kind].week;
       await load();
     } catch {
       note.textContent = "Couldn’t reach the site. Check your connection and try again.";
@@ -134,8 +146,9 @@
     document.querySelector(`[data-clear="${kind}"]`).addEventListener("click", () => {
       const entries = checkedEntries(kind);
       if (!entries.length) return;
-      const who = entries.map((e) => (kind === "drawing" ? `${e.first} ${e.initial}.` : e.first)).join(", ");
-      if (confirm(`Clear ${who} from this week’s ${LIST_NAME[kind]} list? This can’t be undone.`)) change(kind, entries);
+      const who = entries.map((e) => (kind === "clearing" ? e.first : `${e.first} ${e.initial}.`)).join(", ");
+      const where = kind === "request" ? "the Reading requests list" : `this week’s ${LIST_NAME[kind]} list`;
+      if (confirm(`Clear ${who} from ${where}? This can’t be undone.`)) change(kind, entries);
     });
   }
 
@@ -175,6 +188,7 @@
   document.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", () => {
       if (button.dataset.copy === "winner-email" && winner) copy(winner.email, "winner-email");
+      if (button.dataset.copy === "request-emails") copy([...new Set(checkedEntries("request").map((e) => e.email))].join(", "), "request-emails");
       if (button.dataset.copy === "clearing-emails") copy([...new Set(data.clearing.entries.map((e) => e.email).filter(Boolean))].join(", "), "clearing-emails");
     });
   });

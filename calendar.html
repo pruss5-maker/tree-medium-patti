@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Printable 2027 Calendar &amp; Weekly Planner PDF with Moon Phases | KELA Tree Medium</title>
-    <meta name="description" content="Printable 2027 calendar and weekly planner PDF, December 2026 to December 2027. New and full moons, solstices, equinoxes and eclipses, with a message from the trees each month. Instant download, US Letter, $8." />
+    <title>Free Printable 2027 Calendar &amp; Weekly Planner PDF with Moon Phases | KELA Tree Medium</title>
+    <meta name="description" content="Printable 2027 calendar and weekly planner PDF, December 2026 to December 2027. New and full moons, solstices, equinoxes and eclipses, with a message from the trees each month. Free instant download, by donation. US Letter." />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#110c16" />
     <link rel="canonical" href="https://treemedium.vercel.app/calendar" />
@@ -24,7 +24,7 @@
         "image": ["https://treemedium.vercel.app/assets/kela-2027/calendar-01.webp", "https://treemedium.vercel.app/assets/kela-2027/calendar-02.webp"],
         "brand": { "@type": "Brand", "name": "KELA Tree Medium" },
         "url": "https://treemedium.vercel.app/calendar#calendar",
-        "offers": { "@type": "Offer", "price": "8.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://treemedium.vercel.app/calendar#calendar" }
+        "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://treemedium.vercel.app/calendar#calendar" }
       },
       {
         "@context": "https://schema.org",
@@ -34,16 +34,16 @@
         "image": ["https://treemedium.vercel.app/assets/kela-2027/planner-01.webp", "https://treemedium.vercel.app/assets/kela-2027/planner-02.webp"],
         "brand": { "@type": "Brand", "name": "KELA Tree Medium" },
         "url": "https://treemedium.vercel.app/calendar#planner",
-        "offers": { "@type": "Offer", "price": "15.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://treemedium.vercel.app/calendar#planner" }
+        "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://treemedium.vercel.app/calendar#planner" }
       }
     ]
     </script>
     <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="simple.css?v=20261127-36" />
-    <link rel="stylesheet" href="home.css?v=20261130-1" />
+    <link rel="stylesheet" href="home.css?v=20261204-31" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="simple.js?v=20261128-3" defer></script>
+    <script src="simple.js?v=20261204-2" defer></script>
     <style>
       .cal-hero { background: var(--night); color: #efe8dd; padding: clamp(130px, 18vh, 170px) clamp(24px, 6vw, 104px) clamp(64px, 9vh, 96px); }
       .cal-hero .cal-wrap { max-width: 1240px; margin: 0 auto; }
@@ -70,13 +70,15 @@
       .cal-card li { position: relative; padding-left: 22px; margin: 7px 0; font-size: 1.12rem; line-height: 1.45; color: var(--night-soft); }
       .cal-card li::before { content: "\2726"; position: absolute; left: 0; top: 2px; font-size: .75rem; color: var(--gold-h); }
       .home .cal-card p.cal-small { margin: 14px 0 0; font-size: .95rem; color: var(--night-soft); }
-      .cal-buy { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
-      .cal-qr { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--night-soft); }
-      .cal-qr-frame { display: block; width: 112px; padding: 9px; background: #fbf8f2; border: 1px solid var(--gold-h);
-                      outline: 1px solid rgba(201, 164, 95, .4); outline-offset: 4px; }
-      .cal-qr-frame img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
-      .cal-qr-note { font-style: italic; font-size: 1rem; line-height: 1.3; }
-      @media (max-width: 899px) { .cal-qr { display: none; } }
+      .cal-buy { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; }
+      .cal-hero .cal-give { justify-content: flex-start; margin: 0 0 clamp(22px, 3vh, 30px); max-width: 680px; text-align: left; }
+      .cal-page .give .give-qr { display: block; }
+      .cal-give-band { background: var(--night); color: #efe8dd; padding: 0 clamp(20px, 5vw, 90px) clamp(64px, 9vh, 100px); }
+      .cal-give-after { max-width: 760px; gap: clamp(20px, 3vw, 36px); margin: 0 auto; padding-top: clamp(36px, 5vh, 56px); border-top: 1px solid var(--rule-dark); text-align: left; }
+      .cal-give-after .give-qr { width: 150px; }
+      .cal-give-after .label { margin: 0 0 10px; }
+      .home .cal-give-after p.give-text { font-size: clamp(1.1rem, 1.4vw, 1.25rem); }
+      @media (max-width: 560px) { .cal-give-after { flex-direction: column; text-align: center; } .cal-page .cal-hero .give-qr { width: 96px; } }
       .cal-know { max-width: 1240px; margin: clamp(40px, 6vh, 64px) auto 0; }
       .cal-know h3 { margin: 0 0 14px; font-family: var(--serif); font-weight: 400; font-size: 1.6rem; }
       .cal-know ul { margin: 0; padding: 0; list-style: none; columns: 2 300px; column-gap: 48px; }
@@ -89,17 +91,23 @@
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="top" data-top>
-      <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><b>KELA</b><span>the voices of the trees with Patti</span></a>
+      <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><span class="brand-name"><b>KELA</b><span class="brand-he" lang="he" aria-hidden="true">קֶלַע</span></span><span>the voices of the trees with Patti</span></a>
       <a class="top-book" href="/">Home</a>
     </header>
 
     <main id="main">
       <section class="cal-hero scene-dark" data-theme="dark" aria-labelledby="cal-title">
         <div class="cal-wrap">
-          <p class="label">Printable 2027 Calendar &amp; Planner &middot; Instant PDF</p>
+          <p class="label">Free Printable 2027 Calendar &amp; Planner &middot; By donation</p>
           <h1 id="cal-title">A year of messages<br />from the trees.</h1>
           <p class="cal-lead">Our minds have been in retrograde long enough. A printable calendar from this December through the next, with a tree and its message for every month. The mind is sacred ground.</p>
-          <p class="cal-jump"><a href="#calendar">Calendar &middot; $8</a> &nbsp;&middot;&nbsp; <a href="#planner">Calendar &amp; Weekly Planner &middot; $15</a></p>
+          <div class="give cal-give">
+            <a class="give-qr" href="https://venmo.com/u/Patricia-Nelson-2" target="_blank" rel="noopener" aria-label="Give by donation on Venmo">
+              <img src="assets/web/venmo-qr.svg" width="116" height="116" alt="" />
+            </a>
+            <p class="give-text">Both are free to download. If they bring you joy, give whatever you feel inclined. If funds are tight, simply receive them as a gift.<br /><a href="https://venmo.com/u/Patricia-Nelson-2" target="_blank" rel="noopener">Donate on Venmo · @Patricia-Nelson-2</a></p>
+          </div>
+          <p class="cal-jump"><a href="#calendar">The Calendar</a> &nbsp;&middot;&nbsp; <a href="#planner">Calendar &amp; Weekly Planner</a></p>
         </div>
       </section>
 
@@ -119,7 +127,7 @@
             </div>
             <p class="label">The Calendar</p>
             <h2>KELA 2027 Calendar</h2>
-            <p class="cal-price">$8</p>
+            <p class="cal-price">Free &middot; by donation</p>
             <ul>
               <li>15 printable pages, December 2026 to December 2027</li>
               <li>A tree and its message for each of the 13 months</li>
@@ -128,15 +136,10 @@
               <li>Gold edition and Black-Ink edition</li>
             </ul>
             <div class="cal-buy">
-              <div>
-                <a class="cta cta-light" href="https://buy.stripe.com/6oUaEX4CfeonfIpgWuc7u0b">Buy the Calendar &middot; $8</a>
-                <p class="cal-small">Instant PDF download. Secure checkout by Stripe.</p>
-              </div>
-              <a class="cal-qr" href="https://buy.stripe.com/6oUaEX4CfeonfIpgWuc7u0b" aria-label="Buy the Calendar · $8, scan with your phone">
-                <span class="cal-qr-frame"><img src="assets/kela-2027/qr-calendar.png?v=2" width="480" height="480" alt="QR code to buy the Calendar" loading="lazy" /></span>
-                <span class="cal-qr-note">or scan with<br />your phone</span>
-              </a>
+              <a class="cta cta-light" href="kela-2027/KELA-2027-Calendar-Gold.pdf" download>Download Gold PDF</a>
+              <a class="cta cta-light" href="kela-2027/KELA-2027-Calendar-Black-Ink.pdf" download>Download Black-Ink PDF</a>
             </div>
+            <p class="cal-small">Instant PDF download, free. 15 pages.</p>
           </article>
 
           <article class="cal-card" id="planner" data-gallery>
@@ -153,7 +156,7 @@
             </div>
             <p class="label">The Calendar &amp; Weekly Planner</p>
             <h2>KELA 2027 Calendar &amp; Weekly Planner</h2>
-            <p class="cal-price">$15</p>
+            <p class="cal-price">Free &middot; by donation</p>
             <ul>
               <li>72 printable pages, December 2026 to December 2027</li>
               <li>Everything in the Calendar</li>
@@ -162,16 +165,23 @@
               <li>Gold edition and Black-Ink edition</li>
             </ul>
             <div class="cal-buy">
-              <div>
-                <a class="cta cta-light" href="https://buy.stripe.com/8x25kDfgTdkjfIpgWuc7u0c">Buy the Planner &middot; $15</a>
-                <p class="cal-small">Instant PDF download. Secure checkout by Stripe.</p>
-              </div>
-              <a class="cal-qr" href="https://buy.stripe.com/8x25kDfgTdkjfIpgWuc7u0c" aria-label="Buy the Planner · $15, scan with your phone">
-                <span class="cal-qr-frame"><img src="assets/kela-2027/qr-planner.png?v=2" width="480" height="480" alt="QR code to buy the Calendar and Weekly Planner" loading="lazy" /></span>
-                <span class="cal-qr-note">or scan with<br />your phone</span>
-              </a>
+              <a class="cta cta-light" href="kela-2027/KELA-2027-Calendar-Weekly-Planner-Gold.pdf" download>Download Gold PDF</a>
+              <a class="cta cta-light" href="kela-2027/KELA-2027-Calendar-Weekly-Planner-Black-Ink.pdf" download>Download Black-Ink PDF</a>
             </div>
+            <p class="cal-small">Instant PDF download, free. 72 pages.</p>
           </article>
+        </div>
+      </section>
+
+      <section class="cal-give-band scene-dark" data-theme="dark" aria-label="Free, by donation">
+        <div class="give cal-give-after">
+          <a class="give-qr" href="https://venmo.com/u/Patricia-Nelson-2" target="_blank" rel="noopener" aria-label="Give by donation on Venmo">
+            <img src="assets/web/venmo-qr.svg" width="150" height="150" alt="Venmo QR code for @Patricia-Nelson-2" loading="lazy" />
+          </a>
+          <div>
+            <p class="label">Free, by donation</p>
+            <p class="give-text">If your calendar brings you joy, scan to give whatever you feel inclined. If funds are tight, simply receive it as a gift.<br /><a href="https://venmo.com/u/Patricia-Nelson-2" target="_blank" rel="noopener">Donate on Venmo · @Patricia-Nelson-2</a></p>
+          </div>
         </div>
       </section>
 
@@ -179,18 +189,18 @@
         <div class="cal-know">
           <h3>Good to know</h3>
           <ul>
-            <li>This is a digital download. Nothing will be shipped.</li>
-            <li>Right after checkout, you&rsquo;ll land on your download page.</li>
+            <li>This is a free digital download. Nothing will be shipped, and no sign-up is needed.</li>
+            <li>Gold is the full-color edition. Black-Ink saves printer ink.</li>
             <li>US Letter (8.5 &times; 11 in). Print at &ldquo;Actual size&rdquo; or 100%. On A4, choose &ldquo;Fit to page.&rdquo;</li>
             <li>Wide margins leave room for a hole punch and binder.</li>
             <li>Moon and season times are calculated for Pacific Time.</li>
-            <li>For personal use. Please don&rsquo;t share or resell the files.</li>
+            <li>Free for personal use. Please don&rsquo;t resell the files. To share, send friends to this page.</li>
             <li>The Tree of Life and tree illustrations were created with the help of AI and finished by Tree Medium.</li>
             <li>Trouble with your download? Email <a href="mailto:treemedium@proton.me">treemedium@proton.me</a>.</li>
           </ul>
         </div>
 
-        <p class="cal-foot"><a href="/">Home</a> &middot; <a href="/book">Book a private reading</a> &middot; <a href="/free">Free from the trees</a> &middot; <a href="/privacy">Privacy</a></p>
+        <p class="cal-foot"><a href="/">Home</a> &middot; <a href="/reading">Request a free reading</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/free">Free from the trees</a> &middot; <a href="/privacy">Privacy</a></p>
       </section>
     </main>
 

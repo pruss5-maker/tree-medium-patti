@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
 
   // Only this site's own page may ask (a casual guard; the limits below are the real one).
   const origin = String(req.headers.origin || "");
-  if (origin && !/^https:\/\/treemedium\.vercel\.app$|^https:\/\/[a-z0-9-]+-pruss5-makers?-projects\.vercel\.app$|^http:\/\/localhost(:\d+)?$/.test(origin)) {
+  if (origin && !/^https:\/\/treemedium(-[a-z0-9-]+)?\.vercel\.app$|^http:\/\/localhost(:\d+)?$/.test(origin)) {
     return fail(res, 403, "Not allowed.");
   }
 

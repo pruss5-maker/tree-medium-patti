@@ -24,11 +24,11 @@
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="simple.css?v=20261127-36" />
     <link rel="stylesheet" href="home.css?v=20261204-36" />
-    <link rel="stylesheet" href="assets/tarot/style.css?v=20261205-4" />
+    <link rel="stylesheet" href="assets/tarot/style.css?v=20261205-6" />
     <script>document.documentElement.classList.add("js");</script>
     <script src="simple.js?v=20261204-2" defer></script>
   </head>
-  <body class="home inner tarot-page">
+  <body class="home inner book-page tarot-page">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="top" data-top>
@@ -37,84 +37,83 @@
     </header>
 
     <main id="main">
-      <section class="scene scene-dark page-hero" data-theme="dark" aria-labelledby="tarot-title">
-        <div class="scene-inner narrow">
-          <p class="label" data-reveal>Tarot of the Grove</p>
-          <h1 id="tarot-title" data-reveal>Draw from the trees.</h1>
-          <p class="lead" data-reveal>Hold one question in your heart. Shuffle the full deck, and let the cards fall beneath the World Tree, where Hecate keeps the crossroads.</p>
-          <p class="page-meta" data-reveal>Free, always. Your question and your cards stay in this browser and are never sent anywhere.</p>
+      <section class="tarot-stage" aria-labelledby="tarot-title" data-stage="ask">
+        <div class="tarot-table scene-dark" data-theme="dark">
+          <div class="table-intro">
+            <p class="label">Tarot of the Grove · free, always</p>
+            <h1 id="tarot-title">Draw from <br />the trees.</h1>
+            <p class="table-lead">Hold one question. Shuffle the full deck of 78, and let the cards fall beneath the World Tree, where Hecate keeps the crossroads.</p>
+            <div class="deck-stack" id="deckStack" aria-hidden="true"><div class="card back"></div><div class="card back"></div><div class="card back"></div></div>
+          </div>
+          <div id="spreadArea" class="spread" aria-live="polite"></div>
+          <p class="book-foot table-foot"><a href="/">Home</a> · <a href="/reading">Free reading</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
         </div>
-      </section>
 
-      <section class="page-body scene-light tarot-altar" data-theme="light" aria-labelledby="altar-title">
-        <div class="page-wrap tarot-wrap">
-          <h2 class="kicker" id="altar-title">Begin</h2>
-          <div class="altar-grid">
-            <div class="field">
-              <label for="intention" class="field-label">Your question</label>
-              <textarea id="intention" rows="2" placeholder="What do the trees want me to know today?"></textarea>
+        <div class="tarot-panel scene-light" data-theme="light">
+          <!-- 1. Ask -->
+          <div class="panel-step" data-step="ask">
+            <p class="label">Begin</p>
+            <h2>Hold one question.</h2>
+            <div class="book-fields tarot-fields">
+              <label>Your question<textarea id="intention" rows="2" maxlength="240" placeholder="What do the trees want me to know today?"></textarea></label>
+              <label>The spread<select id="spread"></select></label>
+              <label class="book-check"><input type="checkbox" id="reversals" checked /><span>Allow reversed cards</span></label>
             </div>
-            <div class="field">
-              <label class="field-label" for="spread">The spread</label>
-              <select id="spread"></select>
-              <label class="toggle"><input type="checkbox" id="reversals" checked /> Allow reversed cards</label>
+            <div class="book-action">
+              <button id="drawBtn" class="cta cta-solid" type="button">Shuffle &amp; draw</button>
+              <p class="book-secure">Your question and cards stay in this browser. <button class="link-btn" type="button" data-go="journal">Your journal<span id="journalCount"></span></button></p>
             </div>
           </div>
-          <div class="altar-actions">
-            <button id="drawBtn" class="cta cta-dark" type="button">Shuffle &amp; Draw</button>
-            <button id="revealBtn" class="cta-text" type="button" disabled>Turn all cards</button>
-          </div>
-        </div>
-      </section>
 
-      <section class="scene-dark tarot-table" data-theme="dark" aria-label="The cards">
-        <div class="table-inner">
-          <div id="deckArea" class="deck-area" aria-live="polite">
-            <div class="deck-stack" id="deckStack" role="button" tabindex="0" aria-label="Shuffle and draw">
-              <div class="card back"></div><div class="card back"></div><div class="card back"></div>
+          <!-- 2. Turn -->
+          <div class="panel-step" data-step="turn" hidden>
+            <p class="label" id="turnSpread"></p>
+            <h2>Turn each card.</h2>
+            <p class="panel-text" id="turnQuestion"></p>
+            <p class="panel-text">Touch a card to turn it over, one at a time, or turn them all at once.</p>
+            <div class="book-action">
+              <button id="revealBtn" class="cta cta-solid" type="button">Turn all cards</button>
+              <p class="book-secure"><button class="link-btn" type="button" data-go="ask">Start over</button></p>
             </div>
-            <p class="hint">Breathe in. Hold your question. Then draw.</p>
           </div>
-          <div id="spreadArea" class="spread hidden"></div>
-        </div>
-      </section>
 
-      <section id="reading" class="page-body scene-light tarot-reading hidden" data-theme="light" aria-labelledby="reading-title">
-        <div class="page-wrap reading-wrap">
-          <p class="label">The reading</p>
-          <h2 id="reading-title" class="reading-title">What the grove says.</h2>
-          <p id="readingIntention" class="reading-intention"></p>
-          <div id="readingList"></div>
-          <div id="readingSummary" class="summary"></div>
-          <div class="altar-actions">
-            <button id="saveBtn" class="cta cta-dark" type="button">Keep in journal</button>
-            <button id="copyBtn" class="cta-text" type="button">Copy reading</button>
+          <!-- 3. One card -->
+          <div class="panel-step" data-step="card" hidden>
+            <p class="label" id="cardPos"></p>
+            <h2 id="cardName"></h2>
+            <p class="card-kw" id="cardKw"></p>
+            <p class="panel-text" id="cardMeaning"></p>
+            <div class="step-nav">
+              <button class="link-btn" type="button" id="prevBtn">← Back</button>
+              <span id="cardCount"></span>
+              <button class="link-btn" type="button" id="nextBtn">Next →</button>
+            </div>
           </div>
-          <div class="invite">
-            <p>Want Patti to tune in with the trees for you?</p>
-            <a class="cta cta-dark" href="/reading">Request a free reading</a>
-          </div>
-        </div>
-      </section>
 
-      <section class="page-body scene-light tarot-journal" data-theme="light" aria-labelledby="journal-title">
-        <div class="page-wrap reading-wrap">
-          <h2 class="kicker" id="journal-title">Your journal</h2>
-          <p class="journal-note">Readings you keep are saved only in this browser.</p>
-          <div id="journalList"></div>
+          <!-- 4. The whole reading -->
+          <div class="panel-step" data-step="whole" hidden>
+            <p class="label">The whole reading</p>
+            <h2>What the grove says.</h2>
+            <p class="panel-q" id="wholeQuestion"></p>
+            <div class="summary" id="readingSummary"></div>
+            <div class="book-action">
+              <button id="saveBtn" class="cta cta-solid" type="button">Keep in journal</button>
+              <p class="book-secure"><button class="link-btn" type="button" id="copyBtn">Copy reading</button> · <button class="link-btn" type="button" data-go="ask">Ask again</button> · <a href="/reading">Ask Patti</a></p>
+            </div>
+          </div>
+
+          <!-- 5. Journal -->
+          <div class="panel-step" data-step="journal" hidden>
+            <p class="label">Kept in this browser</p>
+            <h2>Your journal.</h2>
+            <div class="journal-list" id="journalList"></div>
+            <div class="step-nav"><button class="link-btn" type="button" id="journalBack">← Back</button></div>
+          </div>
         </div>
       </section>
     </main>
 
-    <div class="page-foot scene-dark" data-theme="dark">
-      <footer class="footer footer-dark">
-        <p class="social"><a href="/">Home</a> · <a href="https://www.tiktok.com/@patti_treemedium" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.instagram.com/treemediumpatti/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.threads.com/@treemediumpatti" target="_blank" rel="noopener">Threads</a></p>
-        <p><a href="/reading">Free reading</a> · <a href="/self-care">Self-care</a> · <a href="mailto:treemedium@proton.me">treemedium@proton.me</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
-        <p class="fine">© 2026 Lumen Pleroma LLC. Tarot is spiritual reflection, not medical, psychological, or legal advice. In crisis? Call or text <a href="tel:988">988</a>, free, 24/7.</p>
-      </footer>
-    </div>
-
-    <script src="assets/tarot/cards.js?v=20261205-4"></script>
-    <script src="assets/tarot/app.js?v=20261205-4"></script>
+    <script src="assets/tarot/cards.js?v=20261205-6"></script>
+    <script src="assets/tarot/app.js?v=20261205-6"></script>
   </body>
 </html>

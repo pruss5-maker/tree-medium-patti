@@ -456,6 +456,48 @@ function showWhole() {
   openVeil("whole");
 }
 
+// ---------- one reading a day: who is this browser? ----------
+// A random ID kept in this browser, and a one-way summary of the browser's traits, so the
+// server can tell a returning visitor even in a private window. Neither says who you are.
+function deviceId() {
+  try {
+    let id = localStorage.getItem("tarot-device");
+    if (!id || id.length < 16) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""));
+      localStorage.setItem("tarot-device", id);
+    }
+    return id;
+  } catch { return "no-storage-" + Math.random().toString(36).slice(2) + Date.now().toString(36); }
+}
+
+let printPromise = null;
+function browserPrint() {
+  if (printPromise) return printPromise;
+  printPromise = (async () => {
+    const n = navigator, s = screen;
+    const parts = [
+      n.userAgent, n.language, (n.languages || []).join(","), n.platform, n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints,
+      Intl.DateTimeFormat().resolvedOptions().timeZone, new Date().getTimezoneOffset(),
+      `${s.width}x${s.height}x${s.colorDepth}`, window.devicePixelRatio,
+    ];
+    try { // how this browser draws a little text
+      const c = document.createElement("canvas"); c.width = 240; c.height = 40;
+      const g = c.getContext("2d");
+      g.textBaseline = "top"; g.font = "16px 'Times New Roman', serif"; g.fillStyle = "#7a4"; g.fillRect(4, 4, 90, 20);
+      g.fillStyle = "#123"; g.fillText("Tarot of the Grove \u263D\u25CB\u263E", 6, 8);
+      parts.push(c.toDataURL());
+    } catch { parts.push("no-canvas"); }
+    try {
+      const gl = document.createElement("canvas").getContext("webgl");
+      const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+      parts.push(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : "no-webgl");
+    } catch { parts.push("no-webgl"); }
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(parts.join("|")));
+    return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+  })().catch(() => "unavailable-" + deviceId().replace(/-/g, ""));
+  return printPromise;
+}
+
 // ---------- the reading, written for this person by Claude (api/reading.js) ----------
 // If the AI isn't available, the page quietly shows the patterns in the cards instead.
 const paras = (text) => text.trim().split(/\n\s*\n/).map((p) => `<p>${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
@@ -480,7 +522,9 @@ function renderReading() {
     note.textContent = "Written for you by Claude, an AI, from the cards you drew.";
   } else {
     box.innerHTML = summarize(e.draws);
-    note.innerHTML = ai.message ? `${esc(ai.message)} <button class="quiet-btn" type="button" id="retryBtn">Ask again</button>` : "";
+    note.innerHTML = !ai.message ? "" : ai.final
+      ? `${esc(ai.message)} Here is what your cards show together.`
+      : `${esc(ai.message)} <button class="quiet-btn" type="button" id="retryBtn">Ask again</button>`;
     const retry = $("retryBtn");
     if (retry) retry.addEventListener("click", () => requestReading(e));
   }
@@ -502,13 +546,17 @@ async function requestReading(e) {
     const r = await fetch("/api/reading", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ spread: e.spreadKey, question: e.intention || "", draws: e.draws.map((d) => ({ id: d.card.id, reversed: !!d.reversed })) }),
+      body: JSON.stringify({
+        spread: e.spreadKey, question: e.intention || "",
+        draws: e.draws.map((d) => ({ id: d.card.id, reversed: !!d.reversed })),
+        device: deviceId(), print: await browserPrint(),
+      }),
       signal: ctrl.signal,
     });
     if (!r.ok || !(r.headers.get("content-type") || "").startsWith("text/plain") || !r.body) {
-      let said = "";
-      try { said = (await r.json()).message || ""; } catch {}
-      throw Object.assign(new Error("unavailable"), { status: r.status, said });
+      let said = "", reason = "";
+      try { const j = await r.json(); said = j.message || ""; reason = j.reason || ""; } catch {}
+      throw Object.assign(new Error("unavailable"), { status: r.status, said, reason });
     }
     e.ai.state = "streaming";
     const reader = r.body.getReader(), dec = new TextDecoder();
@@ -531,8 +579,9 @@ async function requestReading(e) {
       e.ai.state = "done";
     } else {
       const quiet = err.status === 503 || err.status === 404 || err.status === 405; // not switched on yet: no note
-      const message = quiet ? "" : err.status === 429 && err.said ? err.said : "The trees were quiet just now, so here is what the cards show together.";
-      e.ai = { state: "off", message };
+      const told = (err.status === 429 || err.status === 400) && err.said;
+      const message = quiet ? "" : told ? err.said : "The trees were quiet just now, so here is what the cards show together.";
+      e.ai = { state: "off", message, final: err.reason === "once" || err.reason === "busy" };
     }
   } finally {
     clearTimeout(timer);

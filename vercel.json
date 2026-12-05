@@ -2,6 +2,11 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/tarot",
+      "destination": "https://app.lumenpleroma.com/apps/tarot",
+      "permanent": false
+    },
+    {
       "source": "/book",
       "destination": "/reading",
       "permanent": false
@@ -150,19 +155,6 @@
       ]
     },
     {
-      "source": "/api/reading",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        }
-      ]
-    },
-    {
       "source": "/social-media/(.*)",
       "headers": [
         {
@@ -201,10 +193,6 @@
   "functions": {
     "api/kela-download.js": {
       "includeFiles": "private/kela-2027/**"
-    },
-    "api/reading.js": {
-      "includeFiles": "assets/tarot/cards.js",
-      "maxDuration": 120
     }
   }
 }

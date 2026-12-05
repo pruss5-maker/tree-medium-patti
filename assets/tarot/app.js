@@ -1,235 +1,458 @@
+/* Tarot of the Grove — a full-screen reading.
+   Ask → choose a spread → the deck shuffles and fans out → you pick your cards → turn them → the whole reading. */
 const $ = (id) => document.getElementById(id);
 const JOURNAL_KEY = "hecate-grove-journal";
-
-let current = null; // { spreadKey, intention, draws: [{card, reversed, position}], date }
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, reduceMotion ? Math.min(ms, 60) : ms));
+const grove = $("main");
+const table = $("table");
 
 // ---------- helpers ----------
-function randInt(max) {
-  const buf = new Uint32Array(1);
-  crypto.getRandomValues(buf);
-  return buf[0] % max;
-}
-
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = randInt(i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
+function randInt(max) { const b = new Uint32Array(1); crypto.getRandomValues(b); return b[0] % max; }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 const ROMAN = ["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
-
-function cardLabelNum(card) {
-  if (card.arcana === "Major") return ROMAN[card.number];
-  if (card.number === 1) return "A";
-  if (card.number <= 10) return String(card.number);
-  return card.rank[0];
-}
-
-function cardFaceHTML(card) {
-  const suitClass = card.arcana === "Major" ? "Major" : card.suit;
-  return `
-    <div class="card face-card suit-${suitClass}">
-      <div class="card-body">
-        <div class="card-num">${cardLabelNum(card)}</div>
-        <div class="card-glyph">${card.glyph}&#xFE0E;</div>
-        <svg class="card-branches" viewBox="0 0 100 14" aria-hidden="true">
-          <path d="M50 14 V2 M50 8 Q35 2 20 4 M50 8 Q65 2 80 4 M50 11 Q30 10 10 12 M50 11 Q70 10 90 12"
-                stroke-width="1" fill="none"/>
-        </svg>
-        <div class="card-name">${esc(card.name)}</div>
-      </div>
-    </div>`;
-}
-
-// ---------- layouts: [column, first half-row] for each card; each card spans two half-rows ----------
-const LAYOUTS = {
-  single:     { cols: 1, rows: 2,  at: [[1, 1]] },
-  three:      { cols: 3, rows: 2,  at: [[1, 1], [2, 1], [3, 1]] },
-  triple:     { cols: 3, rows: 2,  at: [[1, 1], [2, 1], [3, 1]] },
-  crossroads: { cols: 3, rows: 5,  at: [[2, 4], [1, 2], [3, 2], [2, 1]] },
-  tree:       { cols: 3, rows: 11, at: [[2, 1], [3, 2], [1, 2], [3, 4], [1, 4], [2, 5], [3, 7], [1, 7], [2, 8], [2, 10]] }
-};
 const shortPos = (p) => p.split(/ — |: /)[0];
+const clamp = (min, v, max) => Math.max(min, Math.min(v, max));
 
-const stage = document.querySelector(".tarot-stage");
-let step = "ask";
-let lastStep = "ask";
-let viewing = 0;
-
-function go(next) {
-  if (next === "journal") { lastStep = step === "journal" ? lastStep : step; renderJournal(); }
-  step = next;
-  document.querySelectorAll(".panel-step").forEach((el) => { el.hidden = el.dataset.step !== next; });
-  stage.dataset.stage = next;
-  stage.classList.toggle("in-journal", next === "journal");
-  if (next === "ask") {
-    stage.classList.remove("dealt");
-    current = null;
-    $("drawBtn").disabled = false;
-  }
-  if (next !== "journal") requestAnimationFrame(fitSpread);
+function cardNum(card) {
+  if (card.arcana === "Major") return ROMAN[card.number];
+  if (card.number === 1) return "Ace";
+  if (card.number <= 10) return ROMAN[card.number];
+  return card.rank;
+}
+function faceHTML(card, reversed) {
+  const suit = card.arcana === "Major" ? "Major" : card.suit;
+  return `<div class="face suit-${suit}${reversed ? " reversed" : ""}"><div class="face-body">
+    <span class="fc-num">${cardNum(card)}</span>
+    <span class="fc-halo"><span class="fc-glyph">${card.glyph}&#xFE0E;</span></span>
+    <span class="fc-name">${esc(card.name)}</span></div></div>`;
 }
 
-// ---------- setup ----------
-function initSpreads() {
-  const sel = $("spread");
-  Object.entries(SPREADS).forEach(([key, s]) => {
-    const o = document.createElement("option");
-    o.value = key;
-    o.textContent = `${s.name} · ${s.positions.length} ${s.positions.length === 1 ? "card" : "cards"}`;
-    sel.appendChild(o);
+// ---------- spreads ----------
+const SPREAD_INFO = {
+  single:     { name: "One card",                desc: "A single message to carry today." },
+  three:      { name: "Past · Present · Future", desc: "Where you’ve been, and where it leads." },
+  triple:     { name: "Hecate’s Triple Moon",    desc: "Maiden, Mother, Crone: spark, nurture, wisdom." },
+  crossroads: { name: "Hecate’s Crossroads",     desc: "For a choice between two roads." },
+  tree:       { name: "The Tree of Life",        desc: "Ten cards on the ten spheres. A deep reading." }
+};
+// [column, first half-row]; each card spans two half-rows
+const LAYOUTS = {
+  single:     { cols: 1, rows: 2,  at: [[1, 1]], paths: [] },
+  three:      { cols: 3, rows: 2,  at: [[1, 1], [2, 1], [3, 1]], paths: [[0, 1], [1, 2]] },
+  triple:     { cols: 3, rows: 2,  at: [[1, 1], [2, 1], [3, 1]], paths: [[0, 1], [1, 2]] },
+  crossroads: { cols: 3, rows: 5,  at: [[2, 4], [1, 2], [3, 2], [2, 1]], paths: [[0, 1], [0, 2], [1, 3], [2, 3]] },
+  tree:       { cols: 3, rows: 11, at: [[2, 1], [3, 2], [1, 2], [3, 4], [1, 4], [2, 5], [3, 7], [1, 7], [2, 8], [2, 10]],
+                paths: [[0,1],[0,2],[1,2],[0,5],[1,3],[2,4],[1,5],[2,5],[3,4],[3,5],[4,5],[3,6],[4,7],[5,6],[5,7],[6,7],[6,8],[7,8],[5,8],[8,9],[6,9],[7,9]] }
+};
+
+function diagramSVG(key) {
+  const lay = LAYOUTS[key], w = 12, h = 19, gx = 6, half = 10.5;
+  const pos = lay.at.map(([c, r]) => ({ x: (c - 1) * (w + gx), y: (r - 1) * half }));
+  const W = lay.cols * w + (lay.cols - 1) * gx, H = (lay.rows / 2 - 1) * 2 * half + h + (lay.rows % 2 ? half : 0);
+  const lines = lay.paths.map(([a, b]) => `<line x1="${pos[a].x + w / 2}" y1="${pos[a].y + h / 2}" x2="${pos[b].x + w / 2}" y2="${pos[b].y + h / 2}"/>`).join("");
+  const rects = pos.map((p) => `<rect x="${p.x}" y="${p.y}" width="${w}" height="${h}"/>`).join("");
+  const VH = Math.max(H, h) + 2, VW = W + 2, k = Math.min(1.9, 96 / VH, 130 / VW);
+  return `<span class="so-art"><svg viewBox="-1 -1 ${VW} ${VH}" width="${Math.round(VW * k)}" height="${Math.round(VH * k)}" aria-hidden="true">${lines}${rects}</svg></span>`;
+}
+
+function renderSpreadOptions() {
+  $("spreadOptions").innerHTML = Object.keys(LAYOUTS).map((key, i) => {
+    const n = SPREADS[key].positions.length;
+    return `<button class="spread-opt" type="button" role="listitem" data-key="${key}" style="animation-delay:${0.08 * i}s">
+      ${diagramSVG(key)}
+      <span class="so-count">${n} ${n === 1 ? "card" : "cards"}</span>
+      <span class="so-name">${SPREAD_INFO[key].name}</span>
+      <span class="so-desc">${SPREAD_INFO[key].desc}</span>
+    </button>`;
+  }).join("");
+  $("spreadOptions").querySelectorAll(".spread-opt").forEach((b) => b.addEventListener("click", () => startTable(b.dataset.key)));
+}
+
+// ---------- scenes and veils ----------
+let scene = "ask";
+async function go(next) {
+  if (next === scene) return;
+  const from = document.querySelector(`[data-panel="${scene}"]`);
+  const to = document.querySelector(`[data-panel="${next}"]`);
+  from.classList.remove("in");
+  scene = next;
+  grove.dataset.scene = next;
+  await wait(380);
+  from.hidden = true;
+  to.hidden = false;
+  to.offsetHeight;
+  to.classList.add("in");
+  if (next === "ask") setTimeout(() => $("intention").focus({ preventScroll: true }), 300);
+  if (next === "spread") setTimeout(() => $("spreadOptions").querySelector(".spread-opt")?.focus({ preventScroll: true }), 500);
+}
+
+const openVeils = [];
+let returnFocus = null;
+function openVeil(id) {
+  const v = $(id);
+  if (!openVeils.includes(id)) { openVeils.push(id); if (openVeils.length === 1) returnFocus = document.activeElement; }
+  v.hidden = false; v.offsetHeight; v.classList.add("in");
+  v.scrollTop = 0;
+  v.querySelector("[data-close]").focus({ preventScroll: true });
+}
+function closeVeil(id) {
+  const v = $(id);
+  const i = openVeils.indexOf(id);
+  if (i < 0) return;
+  openVeils.splice(i, 1);
+  v.classList.remove("in");
+  setTimeout(() => { if (!openVeils.includes(id)) v.hidden = true; }, 420);
+  if (!openVeils.length && returnFocus && document.contains(returnFocus)) returnFocus.focus({ preventScroll: true });
+}
+document.querySelectorAll(".veil").forEach((v) => {
+  v.querySelector("[data-close]").addEventListener("click", () => closeVeil(v.id));
+  v.addEventListener("click", (e) => { if (e.target === v) closeVeil(v.id); });
+});
+
+// ---------- the reading state ----------
+let current = null;   // { spreadKey, intention, date, draws: [{card, reversed, position, revealed}], saved }
+let deck = [];
+let fan = [];         // fan card elements, by deck index
+let placedEls = [];   // card elements on the table, by position
+let slots = [];       // { el, name }
+let phase = "idle";   // shuffling | choosing | placing | turning | done
+let busy = false;
+
+function prompt(html) {
+  const p = $("prompt");
+  p.style.opacity = 0;
+  setTimeout(() => { p.innerHTML = html; p.style.opacity = 1; }, 220);
+}
+function words(n) { return ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n; }
+
+function clearTable() {
+  table.querySelectorAll(".tc, .slot, .slot-name").forEach((el) => el.remove());
+  $("paths").innerHTML = "";
+  fan = []; placedEls = []; slots = [];
+  table.classList.remove("fan-out");
+}
+
+// ---------- geometry ----------
+function geometry() {
+  const W = table.clientWidth, H = table.clientHeight;
+  const small = W < 760;
+  const fw = Math.round(clamp(46, Math.min(W * 0.062, H * 0.13), 96));
+  const fh = Math.round(fw * 1.62);
+  return { W, H, small, fw, fh, pad: small ? 16 : clamp(24, W * 0.05, 80) };
+}
+
+function spreadArea(g, withFan) {
+  const top = 10;
+  const bottom = withFan ? g.H - g.fh - fanArc(g).drop - (g.small ? 22 : 40) : g.H - 6;
+  return { x: g.pad, y: top, w: g.W - g.pad * 2, h: Math.max(80, bottom - top) };
+}
+
+function slotRects(area, lay, n, small) {
+  const gapX = clamp(14, area.w * 0.045, 64), gapY = clamp(8, area.h * 0.025, 20);
+  const fit = (L) => {
+    const byH = ((area.h + gapY) * 2) / lay.rows - L - gapY;
+    const byW = (area.w - (lay.cols - 1) * gapX) / lay.cols;
+    return Math.min(byH / 1.62, byW, small ? 150 : 210);
+  };
+  let L = n <= 4 ? (small ? 34 : 40) : 0;
+  let cw = fit(L);
+  if (L && cw < 56) { L = 0; cw = fit(0); }
+  cw = Math.floor(cw);
+  const ch = Math.floor(cw * 1.62);
+  const unit = (ch + L + gapY) / 2;
+  const totalW = lay.cols * cw + (lay.cols - 1) * gapX, totalH = lay.rows * unit - gapY;
+  const x0 = area.x + (area.w - totalW) / 2, y0 = area.y + (area.h - totalH) / 2;
+  return { L, rects: lay.at.map(([c, r]) => ({ x: x0 + (c - 1) * (cw + gapX), y: y0 + (r - 1) * unit, w: cw, h: ch })) };
+}
+
+function place(el, r, rot = 0) {
+  el.style.left = `${r.x}px`; el.style.top = `${r.y}px`; el.style.width = `${r.w}px`; el.style.height = `${r.h}px`;
+  el.style.setProperty("--rot", `${rot}deg`);
+}
+
+function fanArc(g) {
+  const hw = g.W * (g.small ? 0.46 : 0.42);
+  const drop = clamp(22, g.H * 0.1, 90);
+  const R = (hw * hw + drop * drop) / (2 * drop);
+  return { R, a: Math.asin(Math.min(0.95, hw / R)), drop };
+}
+function fanRect(g, i, n) {
+  const { R, a, drop } = fanArc(g);
+  const t = n === 1 ? 0 : -a + (2 * a * i) / (n - 1);
+  const cx = g.W / 2, cy = g.H - drop - g.fh / 2 - 2 + R;
+  const x = cx + R * Math.sin(t), y = cy - R * Math.cos(t);
+  return { r: { x: x - g.fw / 2, y: y - g.fh / 2, w: g.fw, h: g.fh }, rot: (t * 180) / Math.PI };
+}
+
+let lastLayout = null;
+function layout(animate = true) {
+  if (!current || scene !== "table") return;
+  const g = geometry();
+  const withFan = phase === "shuffling" || phase === "choosing" || phase === "placing";
+  const lay = LAYOUTS[current.spreadKey];
+  const { L, rects } = slotRects(spreadArea(g, withFan), lay, current.draws.length, g.small);
+  table.classList.toggle("small-labels", !L);
+  const all = [...table.querySelectorAll(".tc, .slot, .slot-name")];
+  if (!animate) all.forEach((el) => el.classList.add("instant"));
+  slots.forEach((s, i) => {
+    place(s.el, rects[i]);
+    s.name.style.left = `${rects[i].x + rects[i].w / 2}px`;
+    s.name.style.top = `${rects[i].y + rects[i].h + 10}px`;
+    s.name.style.maxWidth = `${rects[i].w + 24}px`;
   });
-  sel.value = "triple";
+  placedEls.forEach((el, i) => el && place(el, rects[i]));
+  if (phase === "choosing" || phase === "placing") fan.forEach((el, i) => { if (el && el.classList.contains("in-fan")) { const f = fanRect(g, i, fan.length); place(el, f.r, f.rot); } });
+  lastLayout = rects;
+  drawPaths(rects, lay, !animate);
+  if (!animate) requestAnimationFrame(() => requestAnimationFrame(() => all.forEach((el) => el.classList.remove("instant"))));
 }
 
-// ---------- draw ----------
-function draw() {
-  const spreadKey = $("spread").value;
+function drawPaths(rects, lay, still) {
+  const svg = $("paths");
+  const c = (r) => [r.x + r.w / 2, r.y + r.h / 2];
+  svg.innerHTML = lay.paths.map(([a, b], i) => {
+    const [x1, y1] = c(rects[a]), [x2, y2] = c(rects[b]);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="${still ? "animation:none;stroke-dashoffset:0" : `animation-delay:${0.4 + i * 0.05}s`}"/>`;
+  }).join("");
+}
+
+// ---------- III. shuffle, fan, choose ----------
+async function startTable(spreadKey) {
   const spread = SPREADS[spreadKey];
-  const allowRev = $("reversals").checked;
-  const deck = shuffle(DECK);
   current = {
     spreadKey,
     intention: $("intention").value.trim(),
     date: new Date().toISOString(),
     saved: false,
-    draws: spread.positions.map((position, i) => ({ card: deck[i], reversed: allowRev && randInt(100) < 30, position, revealed: false }))
+    draws: []
   };
-  const stack = $("deckStack");
-  $("drawBtn").disabled = true;
-  const deal = () => { stack.classList.remove("shuffling"); showTable(); };
-  if (getComputedStyle(stack).display === "none" || matchMedia("(prefers-reduced-motion: reduce)").matches) return deal();
-  stack.classList.add("shuffling");
-  setTimeout(deal, 1500);
-}
+  current.allowRev = $("reversals").checked;
+  deck = shuffle(DECK);
+  phase = "shuffling";
+  clearTable();
+  $("tableSpread").textContent = SPREAD_INFO[spreadKey].name;
+  $("prompt").innerHTML = "";
+  showFoot("shuffle");
+  await go("table");
+  prompt("Breathe in. The deck is shuffling…");
 
-function showTable() {
-  $("turnSpread").textContent = SPREADS[current.spreadKey].name;
-  $("turnQuestion").textContent = current.intention ? `“${current.intention}”` : "No question spoken. An open reading.";
-  $("revealBtn").disabled = false;
-  renderSpread();
-  stage.classList.add("dealt");
-  go(current.draws.every((d) => d.revealed) ? "card" : "turn");
-  if (step === "card") showCard(0);
-}
-
-function renderSpread() {
-  const area = $("spreadArea");
-  const lay = LAYOUTS[current.spreadKey];
-  area.className = `spread ${current.spreadKey}`;
-  area.innerHTML = "";
-  current.draws.forEach((d, i) => {
-    const slot = document.createElement("div");
-    slot.className = "slot";
-    slot.style.gridColumn = lay.at[i][0];
-    slot.style.gridRow = `${lay.at[i][1]} / span 2`;
-    slot.innerHTML = `
-      <div class="flip ${d.revealed ? "" : "dealt"} ${d.revealed ? "revealed" : ""} ${d.reversed ? "reversed" : ""}" style="animation-delay:${i * 0.1}s"
-           role="button" tabindex="0" aria-label="${d.revealed ? esc(`${d.position}: ${d.card.name}`) : `Turn card ${i + 1}: ${esc(d.position)}`}">
-        <div class="flip-inner">
-          <div class="face"><div class="card back"></div></div>
-          <div class="face front">${cardFaceHTML(d.card)}</div>
-        </div>
-      </div>
-      <div class="slot-label">${esc(shortPos(d.position))}</div>`;
-    const flip = slot.querySelector(".flip");
-    const act = () => (current.draws[i].revealed ? showCard(i) : revealCard(i, true));
-    flip.addEventListener("click", act);
-    flip.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
-    area.appendChild(slot);
+  // the empty places
+  spread.positions.forEach((pos, i) => {
+    const el = document.createElement("div");
+    el.className = "slot";
+    el.innerHTML = `<span class="slot-num">${ROMAN[i + 1]}</span>`;
+    const name = document.createElement("div");
+    name.className = "slot-name";
+    name.textContent = shortPos(pos);
+    table.append(el, name);
+    slots.push({ el, name });
   });
-  fitSpread();
+
+  // the deck, stacked in the centre
+  const g = geometry();
+  const deckRect = { x: g.W / 2 - g.fw * 0.65, y: g.H * 0.48 - g.fh * 0.65, w: g.fw * 1.3, h: g.fh * 1.3 };
+  const frag = document.createDocumentFragment();
+  deck.forEach((card, i) => {
+    const el = document.createElement("div");
+    el.className = "tc in-fan instant";
+    el.tabIndex = -1;
+    el.innerHTML = `<div class="tc-inner"><div class="tc-face tc-back"><div class="back"></div></div><div class="tc-face tc-front"></div></div>`;
+    place(el, { ...deckRect, x: deckRect.x - i * 0.12, y: deckRect.y - i * 0.12 }, (randInt(5) - 2) * 0.6);
+    el.addEventListener("click", () => onCardClick(el));
+    frag.appendChild(el);
+    fan.push(el);
+  });
+  table.appendChild(frag);
+  layout(false);
+  slots.forEach((s) => { s.el.style.opacity = 0; s.name.style.opacity = 0; });
+  await wait(60);
+  fan.forEach((el) => el.classList.remove("instant"));
+
+  // riffle a few times
+  if (!reduceMotion) {
+    const top = fan.slice(-14);
+    for (let k = 0; k < 4; k++) {
+      top.forEach((el, j) => {
+        el.style.transitionDuration = "0.3s";
+        const side = (j + k) % 2 ? 1 : -1;
+        el.style.left = `${deckRect.x + side * g.fw * (0.55 + Math.random() * 0.2)}px`;
+        el.style.setProperty("--rot", `${side * (4 + Math.random() * 4)}deg`);
+      });
+      await wait(320);
+      top.forEach((el) => { el.style.left = `${deckRect.x}px`; el.style.setProperty("--rot", `${(Math.random() - 0.5) * 2}deg`); });
+      await wait(300);
+    }
+    top.forEach((el) => (el.style.transitionDuration = ""));
+  }
+
+  // fan out
+  phase = "choosing";
+  fan.forEach((el, i) => { el.style.transitionDelay = `${reduceMotion ? 0 : i * 9}ms`; el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", "A face-down card"); });
+  slots.forEach((s, i) => { s.el.style.transitionDelay = s.name.style.transitionDelay = `${0.5 + i * 0.06}s`; s.el.style.opacity = 1; s.name.style.opacity = 1; });
+  layout(true);
+  await wait(900 + fan.length * 9);
+  fan.forEach((el) => (el.style.transitionDelay = ""));
+  slots.forEach((s) => (s.el.style.transitionDelay = s.name.style.transitionDelay = ""));
+  showFoot("choose");
+  nextSlotHint();
 }
 
-// Size the cards so the whole spread fits the table, whatever the screen.
-function fitSpread() {
-  const area = $("spreadArea");
-  if (!current || !stage.classList.contains("dealt")) return;
-  const lay = LAYOUTS[current.spreadKey];
-  const W = area.clientWidth, H = area.clientHeight;
-  if (!W || !H) return;
-  const gapX = Math.max(12, Math.min(48, W * 0.05));
-  const gapY = Math.max(8, Math.min(18, H * 0.02));
-  const halves = lay.rows / 2;
-  const tryFit = (labelH) => {
-    const byH = (H - (lay.rows - 1) * gapY) / lay.rows * 2 + gapY - labelH;
-    const byW = (W - (lay.cols - 1) * gapX) / lay.cols;
-    return Math.min(byH / 1.62, byW, 168);
-  };
-  let label = current.draws.length <= 4 ? 34 : 0;
-  let w = tryFit(label);
-  if (label && w < 80) { label = 0; w = tryFit(0); }
-  w = Math.floor(w);
-  const h = Math.floor(w * 1.62);
-  const unit = (h + label - gapY) / 2;
-  area.style.setProperty("--card-w", `${w}px`);
-  area.style.setProperty("--card-h", `${h}px`);
-  area.style.gridTemplateColumns = `repeat(${lay.cols}, ${w}px)`;
-  area.style.gridTemplateRows = `repeat(${lay.rows}, ${Math.max(0, unit)}px)`;
-  area.style.gap = `${gapY}px ${gapX}px`;
-  area.classList.toggle("no-labels", !label);
-  area.classList.toggle("mini", w < 74);
+function nextSlotHint() {
+  const n = current.draws.length, total = SPREADS[current.spreadKey].positions.length;
+  slots.forEach((s, i) => s.el.classList.toggle("next", i === n));
+  if (n === 0) prompt(total === 1 ? "Let your hand find <b>one card</b>." : `Let your hand find <b>${words(total)} cards</b>.`);
+  else { const w = String(words(total - n)); prompt(`<b>${w[0].toUpperCase() + w.slice(1)}</b> more ${total - n === 1 ? "card" : "cards"}.`); }
 }
 
-function revealCard(i, select) {
+function pick(el) {
+  if (phase !== "choosing") return;
+  const idx = fan.indexOf(el);
+  const i = current.draws.length;
+  const positions = SPREADS[current.spreadKey].positions;
+  const card = deck[idx];
+  const reversed = current.allowRev && randInt(100) < 30;
+  current.draws.push({ card, reversed, position: positions[i], revealed: false });
+  el.classList.remove("in-fan");
+  el.classList.add("placed");
+  if (reversed) el.classList.add("reversed");
+  el.querySelector(".tc-front").innerHTML = faceHTML(card, reversed);
+  el.dataset.slot = i;
+  el.setAttribute("aria-label", `Card ${i + 1}, ${positions[i]}. Turn it over.`);
+  el.style.zIndex = 10 + i;
+  placedEls[i] = el;
+  place(el, lastLayout[i], 0);
+  if (current.draws.length === positions.length) finishChoosing();
+  else nextSlotHint();
+}
+
+async function finishChoosing() {
+  phase = "placing";
+  slots.forEach((s) => s.el.classList.remove("next"));
+  showFoot("none");
+  await wait(900);
+  table.classList.add("fan-out");
+  fan.forEach((el) => {
+    if (!el.classList.contains("in-fan")) return;
+    el.style.transitionDelay = `${Math.random() * 160}ms`;
+    el.style.top = `${parseFloat(el.style.top) + 260}px`;
+    el.classList.add("gone");
+  });
+  await wait(700);
+  fan.forEach((el) => el.classList.contains("in-fan") && el.remove());
+  phase = "turning";
+  layout(true);
+  await wait(500);
+  prompt(current.draws.length === 1 ? "Touch the card to turn it over." : "Touch a card to turn it over.");
+  showFoot("turn");
+  placedEls[0]?.focus({ preventScroll: true });
+}
+
+async function autoChoose() {
+  if (phase !== "choosing" || busy) return;
+  busy = true;
+  while (phase === "choosing") {
+    const left = fan.filter((el) => el.classList.contains("in-fan"));
+    const el = left[randInt(left.length)];
+    el.style.setProperty("--lift", "-30px");
+    await wait(260);
+    el.style.removeProperty("--lift");
+    pick(el);
+    await wait(380);
+  }
+  busy = false;
+}
+
+function onCardClick(el) {
+  if (el.classList.contains("in-fan")) return pick(el);
+  if (el.classList.contains("placed") && (phase === "turning" || phase === "done")) openCard(Number(el.dataset.slot));
+}
+
+// ---------- IV. turn and read ----------
+function flip(i) {
   const d = current.draws[i];
-  if (d.revealed) return;
+  if (d.revealed) return false;
   d.revealed = true;
-  const el = $("spreadArea").querySelectorAll(".flip")[i];
-  el.classList.add("revealed");
-  el.setAttribute("aria-label", `${d.position}: ${d.card.name}${d.reversed ? " reversed" : ""}`);
-  if (current.draws.every((x) => x.revealed)) $("revealBtn").disabled = true;
-  if (select) showCard(i);
+  const el = placedEls[i];
+  el.classList.add("flipped");
+  el.setAttribute("aria-label", `${d.position}: ${d.card.name}${d.reversed ? ", reversed" : ""}. Read this card.`);
+  if (current.draws.every((x) => x.revealed)) allTurned();
+  return true;
 }
 
-function revealAll() {
-  $("revealBtn").disabled = true;
-  const hidden = current.draws.map((d, i) => (d.revealed ? -1 : i)).filter((i) => i >= 0);
-  hidden.forEach((i, n) => setTimeout(() => revealCard(i, false), n * 160));
-  setTimeout(() => showCard(0), hidden.length * 160 + 500);
+function allTurned() {
+  phase = "done";
+  showFoot("done");
+  prompt("The cards have spoken. Touch any card to read it again.");
 }
 
-// ---------- the panel: one card at a time, then the whole ----------
-function showCard(i) {
+async function openCard(i) {
+  if (flip(i)) await wait(820);
+  showDetail(i);
+}
+
+let viewing = 0;
+function showDetail(i) {
   viewing = i;
-  const d = current.draws[i];
-  if (step !== "card") go("card");
-  $("cardPos").textContent = d.position;
-  $("cardName").innerHTML = `${esc(d.card.name)}${d.reversed ? '<span class="rev-tag">Reversed</span>' : ""}`;
-  $("cardKw").textContent = d.card.keywords;
-  $("cardMeaning").textContent = d.reversed ? d.card.reversed : d.card.upright;
-  $("cardCount").textContent = `${i + 1} of ${current.draws.length}`;
-  $("prevBtn").disabled = i === 0;
-  const nextHidden = current.draws.findIndex((x, n) => n > i && !x.revealed);
-  $("nextBtn").textContent = i < current.draws.length - 1 ? (nextHidden === i + 1 ? "Turn next →" : "Next →") : "The whole →";
-  $("spreadArea").querySelectorAll(".flip").forEach((el, n) => el.classList.toggle("current", n === i));
-  const box = document.querySelector('[data-step="card"]');
-  box.style.animation = "none"; box.offsetHeight; box.style.animation = "";
+  const d = current.draws[i], n = current.draws.length;
+  $("dCard").innerHTML = faceHTML(d.card, d.reversed);
+  $("dPos").textContent = `${ROMAN[i + 1]} · ${d.position}`;
+  $("dName").innerHTML = `${esc(d.card.name)}${d.reversed ? '<span class="d-rev">Reversed</span>' : ""}`;
+  $("dKw").textContent = d.card.keywords;
+  $("dMeaning").textContent = d.reversed ? d.card.reversed : d.card.upright;
+  $("dCount").textContent = n > 1 ? `${i + 1} of ${n}` : "";
+  $("dPrev").disabled = i === 0;
+  $("dPrev").style.visibility = n > 1 ? "" : "hidden";
+  $("dNext").textContent = i < n - 1 ? (current.draws[i + 1].revealed ? "Next card →" : "Turn the next →") : "The whole reading →";
+  const t = document.querySelector(".detail-text");
+  [t, $("dCard").firstElementChild].forEach((el) => { el.style.animation = "none"; el.offsetHeight; el.style.animation = ""; });
+  if ($("detail").hidden) openVeil("detail");
 }
 
-function nextCard() {
-  const n = viewing + 1;
-  if (n >= current.draws.length) return showWhole();
-  if (!current.draws[n].revealed) revealCard(n, false);
-  showCard(n);
+async function detailNext() {
+  const n = current.draws.length;
+  if (viewing < n - 1) {
+    const i = viewing + 1;
+    if (flip(i)) { closeVeil("detail"); await wait(900); showDetail(i); openVeil("detail"); }
+    else showDetail(i);
+  } else {
+    closeVeil("detail");
+    current.draws.forEach((_, k) => flip(k));
+    await wait(300);
+    showWhole();
+  }
 }
 
+async function turnAll() {
+  if (busy) return;
+  busy = true;
+  showFoot("none");
+  let any = false;
+  for (let i = 0; i < current.draws.length; i++) { if (flip(i)) { any = true; await wait(240); } }
+  busy = false;
+  if (any) await wait(800);
+  showDetail(0);
+}
+
+// ---------- V. the whole reading ----------
 function showWhole() {
-  current.draws.forEach((d, i) => d.revealed || revealCard(i, false));
-  $("spreadArea").querySelectorAll(".flip").forEach((el) => el.classList.remove("current"));
-  $("wholeQuestion").textContent = current.intention ? `“${current.intention}”` : "";
-  $("wholeQuestion").hidden = !current.intention;
-  $("readingSummary").innerHTML = summarize(current.draws);
-  $("saveBtn").disabled = !!current.saved;
-  $("saveBtn").textContent = current.saved ? "Kept in your journal" : "Keep in journal";
-  go("whole");
+  const e = current;
+  $("wQuestion").textContent = e.intention ? `“${e.intention}”` : "An open reading, no question spoken.";
+  $("wCards").innerHTML = e.draws.map((d, i) => `
+    <li><button type="button" data-i="${i}" aria-label="Read ${esc(d.card.name)}">
+      <div class="w-card">${faceHTML(d.card, d.reversed)}</div>
+      <span class="w-pos">${esc(shortPos(d.position))}</span>
+      <span class="w-name">${esc(d.card.name)}${d.reversed ? " <i>(reversed)</i>" : ""}</span>
+    </button></li>`).join("");
+  $("wCards").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => showDetail(Number(b.dataset.i))));
+  $("wSummary").innerHTML = summarize(e.draws);
+  const wh = document.querySelector(".whole");
+  wh.classList.toggle("few", e.draws.length <= 4);
+  wh.style.setProperty("--n", e.draws.length);
+  $("saveBtn").disabled = !!e.saved;
+  $("saveBtn").textContent = e.saved ? "Kept in your journal" : "Keep in journal";
+  openVeil("whole");
 }
 
 function summarize(draws) {
@@ -265,19 +488,15 @@ function readingText(entry) {
 }
 
 // ---------- journal ----------
-function loadJournal() {
-  try { return JSON.parse(localStorage.getItem(JOURNAL_KEY)) || []; } catch { return []; }
-}
+function loadJournal() { try { return JSON.parse(localStorage.getItem(JOURNAL_KEY)) || []; } catch { return []; } }
 function saveJournal(list) { localStorage.setItem(JOURNAL_KEY, JSON.stringify(list)); updateCount(); }
-function updateCount() { const n = loadJournal().length; $("journalCount").textContent = n ? ` (${n})` : ""; }
+function updateCount() { const n = loadJournal().length; $("journalCount").textContent = n ? ` · ${n}` : ""; }
 
 function saveCurrent() {
   if (!current || current.saved) return;
   const list = loadJournal();
   list.unshift({
-    spreadKey: current.spreadKey,
-    intention: current.intention,
-    date: current.date,
+    spreadKey: current.spreadKey, intention: current.intention, date: current.date,
     draws: current.draws.map((d) => ({ id: d.card.id, reversed: d.reversed, position: d.position }))
   });
   saveJournal(list);
@@ -294,55 +513,132 @@ function hydrate(entry) {
 function renderJournal() {
   const list = loadJournal();
   const el = $("journalList");
-  if (!list.length) { el.innerHTML = '<p class="muted">No readings kept yet. After a reading, choose Keep in journal.</p>'; return; }
+  if (!list.length) { el.innerHTML = '<p class="muted">Nothing kept yet. When a reading speaks to you, choose “Keep in journal” and it will wait for you here.</p>'; return; }
   el.innerHTML = list.map((raw, i) => {
     const e = hydrate(raw);
-    const when = new Date(e.date).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-    const cards = e.draws.map((d) => esc(d.card.name)).join(" · ");
-    return `
-      <div class="journal-entry">
-        <button class="journal-open" type="button" data-i="${i}">
-          <span class="date">${esc(when)} · ${esc(SPREADS[e.spreadKey]?.name || "")}</span>
-          ${e.intention ? `<i>“${esc(e.intention)}”</i>` : "<i>An open reading</i>"}
-          <small>${cards}</small>
-        </button>
-        <button class="link-btn del" type="button" data-i="${i}" aria-label="Delete this reading">Delete</button>
-      </div>`;
+    const when = new Date(e.date).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+    return `<div class="journal-entry">
+      <button class="journal-open" type="button" data-i="${i}">
+        <span class="date">${esc(when)} · ${esc(SPREAD_INFO[e.spreadKey]?.name || "")}</span>
+        <i>${e.intention ? `“${esc(e.intention)}”` : "An open reading"}</i>
+        <small>${e.draws.map((d) => esc(d.card.name)).join(" · ")}</small>
+      </button>
+      <button class="quiet-btn del" type="button" data-i="${i}" aria-label="Delete this reading">Delete</button>
+    </div>`;
   }).join("");
-  el.querySelectorAll(".journal-open").forEach((b) => b.addEventListener("click", () => {
-    current = hydrate(loadJournal()[Number(b.dataset.i)]);
-    showTable();
-  }));
+  el.querySelectorAll(".journal-open").forEach((b) => b.addEventListener("click", () => reopen(loadJournal()[Number(b.dataset.i)])));
   el.querySelectorAll(".del").forEach((b) => b.addEventListener("click", () => {
-    const l = loadJournal();
-    l.splice(Number(b.dataset.i), 1);
-    saveJournal(l);
-    renderJournal();
+    const l = loadJournal(); l.splice(Number(b.dataset.i), 1); saveJournal(l); renderJournal();
   }));
 }
 
+async function reopen(raw) {
+  closeVeil("journal");
+  closeVeil("whole");
+  current = hydrate(raw);
+  phase = "done";
+  clearTable();
+  $("tableSpread").textContent = SPREAD_INFO[current.spreadKey].name;
+  $("prompt").innerHTML = "";
+  await go("table");
+  current.draws.forEach((d, i) => {
+    const s = document.createElement("div"); s.className = "slot";
+    const name = document.createElement("div"); name.className = "slot-name"; name.textContent = shortPos(d.position);
+    const el = document.createElement("div");
+    el.className = "tc placed flipped" + (d.reversed ? " reversed" : "");
+    el.dataset.slot = i; el.tabIndex = 0; el.setAttribute("role", "button");
+    el.setAttribute("aria-label", `${d.position}: ${d.card.name}. Read this card.`);
+    el.innerHTML = `<div class="tc-inner"><div class="tc-face tc-back"><div class="back"></div></div><div class="tc-face tc-front">${faceHTML(d.card, d.reversed)}</div></div>`;
+    el.addEventListener("click", () => onCardClick(el));
+    table.append(s, name, el);
+    slots.push({ el: s, name }); placedEls.push(el);
+  });
+  layout(false);
+  showFoot("done");
+  prompt("A reading you kept. Touch any card to read it again.");
+  await wait(500);
+  showWhole();
+}
+
+// ---------- footer buttons on the table ----------
+function showFoot(mode) {
+  $("autoBtn").hidden = mode !== "choose";
+  $("turnAllBtn").hidden = mode !== "turn" || current.draws.length < 2;
+  $("wholeBtn").hidden = mode !== "done";
+  $("restartBtn").hidden = mode === "shuffle";
+}
+
+function restart() {
+  for (const id of [...openVeils]) closeVeil(id);
+  phase = "idle";
+  current = null;
+  $("intention").value = "";
+  go("ask").then(clearTable);
+}
+
+// ---------- ambient: drifting gold motes ----------
+function motes() {
+  const cv = $("motes"), ctx = cv.getContext("2d");
+  let W, H, dpr, pts = [];
+  const resize = () => {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(clamp(24, (W * H) / 26000, 70));
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.5 + Math.random() * 1.5, s: 0.08 + Math.random() * 0.28, p: Math.random() * Math.PI * 2, w: 0.4 + Math.random() * 0.9 }));
+  };
+  const frame = (t) => {
+    ctx.clearRect(0, 0, W, H);
+    for (const m of pts) {
+      if (!reduceMotion) { m.y -= m.s; m.x += Math.sin(t / 2400 + m.p) * 0.15; if (m.y < -6) { m.y = H + 6; m.x = Math.random() * W; } }
+      const a = 0.18 + 0.5 * (0.5 + 0.5 * Math.sin(t / (900 / m.w) + m.p));
+      ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 3, 0, Math.PI * 2); ctx.fillStyle = `rgba(201,164,95,${a * 0.12})`; ctx.fill();
+      ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(232,205,150,${a})`; ctx.fill();
+    }
+    if (!reduceMotion && !document.hidden) requestAnimationFrame(frame);
+  };
+  resize();
+  addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && !reduceMotion) requestAnimationFrame(frame); });
+  requestAnimationFrame(frame);
+}
+
 // ---------- wire up ----------
-initSpreads();
+renderSpreadOptions();
 updateCount();
-$("drawBtn").addEventListener("click", draw);
-$("revealBtn").addEventListener("click", revealAll);
-$("prevBtn").addEventListener("click", () => viewing > 0 && showCard(viewing - 1));
-$("nextBtn").addEventListener("click", nextCard);
-$("saveBtn").addEventListener("click", saveCurrent);
-$("journalBack").addEventListener("click", () => go(lastStep === "journal" ? "ask" : lastStep));
+motes();
+document.querySelector('[data-panel="ask"]').classList.add("in");
+
+$("askForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = $("intention").value.trim();
+  $("spreadQuestion").textContent = q ? `“${q}”` : "An open reading";
+  go("spread");
+});
+$("openBtn").addEventListener("click", () => { $("intention").value = ""; $("spreadQuestion").textContent = "An open reading"; go("spread"); });
 document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+$("autoBtn").addEventListener("click", autoChoose);
+$("turnAllBtn").addEventListener("click", turnAll);
+$("wholeBtn").addEventListener("click", showWhole);
+$("restartBtn").addEventListener("click", restart);
+$("againBtn").addEventListener("click", restart);
+$("dPrev").addEventListener("click", () => viewing > 0 && showDetail(viewing - 1));
+$("dNext").addEventListener("click", detailNext);
+$("saveBtn").addEventListener("click", saveCurrent);
+$("journalBtn").addEventListener("click", () => { renderJournal(); openVeil("journal"); });
 $("copyBtn").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(readingText(current));
-    $("copyBtn").textContent = "Copied";
-    setTimeout(() => ($("copyBtn").textContent = "Copy reading"), 1500);
-  } catch {
-    alert(readingText(current));
-  }
+  try { await navigator.clipboard.writeText(readingText(current)); $("copyBtn").textContent = "Copied"; setTimeout(() => ($("copyBtn").textContent = "Copy reading"), 1600); }
+  catch { alert(readingText(current)); }
+});
+table.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("tc")) { e.preventDefault(); onCardClick(e.target); }
 });
 document.addEventListener("keydown", (e) => {
-  if (step !== "card" || e.target.closest("textarea, select, input")) return;
-  if (e.key === "ArrowRight") nextCard();
-  if (e.key === "ArrowLeft" && viewing > 0) showCard(viewing - 1);
+  if (e.key === "Escape" && openVeils.length) { closeVeil(openVeils[openVeils.length - 1]); return; }
+  if (openVeils[openVeils.length - 1] === "detail") {
+    if (e.key === "ArrowRight") detailNext();
+    if (e.key === "ArrowLeft" && viewing > 0) showDetail(viewing - 1);
+  }
 });
-new ResizeObserver(fitSpread).observe($("spreadArea"));
+let rz;
+addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => layout(false), 80); });

@@ -24,7 +24,7 @@
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="simple.css?v=20261127-36" />
     <link rel="stylesheet" href="home.css?v=20261204-36" />
-    <link rel="stylesheet" href="assets/tarot/style.css?v=20261205-11" />
+    <link rel="stylesheet" href="assets/tarot/style.css?v=20261205-12" />
     <script>document.documentElement.classList.add("js");</script>
     <script src="simple.js?v=20261204-2" defer></script>
   </head>
@@ -60,7 +60,7 @@
             </div>
           </form>
         </div>
-        <p class="grove-foot">Free, always. Your question and your cards stay in this browser. <span class="foot-links"><a href="/reading">Ask Patti for a reading</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></p>
+        <p class="grove-foot">Free, always. Readings are written with Claude, an AI. Your question is never saved here. <span class="foot-links"><a href="/reading">Ask Patti for a reading</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></p>
       </section>
 
       <!-- II. The spread -->
@@ -122,6 +122,7 @@
           <p class="w-question" id="wQuestion"></p>
           <ol class="w-cards" id="wCards"></ol>
           <div class="w-summary" id="wSummary"></div>
+          <p class="w-note" id="wNote" aria-live="polite"></p>
           <div class="w-actions">
             <button class="cta cta-gold" type="button" id="saveBtn">Keep in journal</button>
             <button class="cta cta-light" type="button" id="againBtn">New reading</button>
@@ -142,7 +143,7 @@
       </div>
     </main>
 
-    <script src="assets/tarot/cards.js?v=20261205-11"></script>
-    <script src="assets/tarot/app.js?v=20261205-11"></script>
+    <script src="assets/tarot/cards.js?v=20261205-12"></script>
+    <script src="assets/tarot/app.js?v=20261205-12"></script>
   </body>
 </html>

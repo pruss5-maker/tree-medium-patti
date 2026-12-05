@@ -282,8 +282,8 @@
 @media (min-width: 1000px) {
   .whole {
     width: min(1220px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: clamp(48px, 6vw, 110px);
-    grid-template-areas: "cards label" "cards title" "cards q" "cards summary" "cards actions" "cards links" "cards fine";
-    grid-template-rows: auto auto auto auto auto auto 1fr; text-align: left; align-items: start;
+    grid-template-areas: "cards label" "cards title" "cards q" "cards summary" "cards note" "cards actions" "cards links" "cards fine";
+    grid-template-rows: auto auto auto auto auto auto auto 1fr; text-align: left; align-items: start;
   }
   .whole > .label { grid-area: label; }
   .whole > h2 { grid-area: title; }
@@ -293,6 +293,7 @@
   .whole > .w-actions { grid-area: actions; justify-content: flex-start; }
   .whole > .w-links { grid-area: links; }
   .whole > .w-fine { grid-area: fine; }
+  .whole > .w-note { grid-area: note; }
   .whole .w-card { width: 76px; height: 123px; }
   .whole .w-cards li { width: 110px; }
   .whole.few .w-cards { grid-template-columns: repeat(var(--n), auto); justify-content: center; }
@@ -342,3 +343,58 @@
   .w-actions { margin-top: 12px; }
   .w-cards { margin-top: 14px; }
 }
+
+/* ---------- The written reading (streams in from api/reading.js) ---------- */
+.grove p.w-note { margin: 12px 0 0; min-height: 1.2em; font: 600 0.66rem/1.5 var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: rgba(239, 232, 221, 0.5); }
+.grove p.w-note:empty { display: none; }
+.w-note .quiet-btn { margin-left: 8px; font-size: inherit; letter-spacing: inherit; }
+.w-summary.ai-text { scrollbar-width: thin; scrollbar-color: rgba(201, 164, 95, 0.35) transparent; }
+.grove .w-summary.ai-text p { margin: 0 0 0.85em; font: 400 clamp(1.2rem, 1.45vw, 1.38rem)/1.58 var(--serif); color: #e6ddd0; }
+.grove .w-summary.ai-text p:first-child { font-size: clamp(1.32rem, 1.65vw, 1.55rem); font-style: italic; color: #efe8dd; }
+.grove .w-summary.ai-text p:last-child { margin-bottom: 0; }
+.grove .w-summary p.w-listening { font: italic 400 clamp(1.3rem, 1.6vw, 1.5rem)/1.5 var(--serif); color: var(--gold-h); opacity: 0; animation: listen 2.8s 0.35s ease-in-out infinite; }
+.w-listening .dots i { font-style: normal; animation: dot 1.4s infinite; }
+.w-listening .dots i:nth-child(2) { animation-delay: 0.2s; }
+.w-listening .dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes listen { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes dot { 0%, 60%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
+.quill { display: inline-block; width: 0.5em; height: 0.5em; margin-left: 0.25em; border-radius: 50%; background: var(--gold-h); box-shadow: 0 0 12px rgba(201, 164, 95, 0.8); vertical-align: middle; animation: listen 1.2s ease-in-out infinite; }
+
+/* Wide screens: the page stays one screen; the words scroll in their own space */
+@media (min-width: 1000px) {
+  .whole.ai {
+    margin: 0 auto; align-self: stretch; height: 100%; min-height: 0;
+    grid-template-areas: "cards label" "cards title" "cards q" "cards summary" "cards note" "cards actions" "cards links" "cards fine";
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto auto;
+  }
+  .whole.ai > .w-cards { grid-row: 1 / -1; }
+  .whole.ai > .w-summary {
+    align-self: stretch; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 18px; padding-bottom: 28px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+  }
+  .whole.ai > .w-summary:has(.w-listening) { -webkit-mask-image: none; mask-image: none; }
+  .whole.ai > .w-actions { margin-top: clamp(14px, 2.4vh, 26px); }
+  .whole.ai h2 { font-size: min(clamp(2.2rem, 3.4vw, 3.4rem), 6.4vh); }
+  .whole.ai > .w-summary { margin-top: clamp(14px, 2.4vh, 26px); padding-top: clamp(14px, 2.4vh, 26px); }
+}
+@media (max-width: 999px) {
+  .w-note { text-align: center; }
+}
+@media (max-width: 760px) {
+  .grove .w-summary.ai-text p { font-size: 1.08rem; line-height: 1.5; }
+  .grove .w-summary.ai-text p:first-child { font-size: 1.16rem; }
+  .grove p.w-note { font-size: 0.58rem; letter-spacing: 0.16em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grove .w-summary p.w-listening, .w-listening .dots i, .quill { animation: none; opacity: 1; }
+}
+@media (min-width: 1000px) and (max-height: 860px) {
+  .whole.ai > .label { display: none; }
+  .whole.ai > .w-question { margin-top: 8px; }
+  .whole.ai > .w-actions { margin-top: 12px; }
+  .whole.ai > .w-actions .cta { padding-top: 15px; padding-bottom: 15px; }
+  .grove .whole.ai > p.w-links { margin-top: 10px; }
+  .grove .whole.ai > p.w-fine { margin-top: 8px; font-size: 0.84rem; }
+}
+@media (min-width: 1000px) and (max-height: 860px) { .veil-solid:has(.whole.ai) { padding-top: 64px; padding-bottom: 20px; } }

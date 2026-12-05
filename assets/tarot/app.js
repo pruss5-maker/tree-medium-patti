@@ -446,13 +446,105 @@ function showWhole() {
       <span class="w-name">${esc(d.card.name)}${d.reversed ? " <i>(reversed)</i>" : ""}</span>
     </button></li>`).join("");
   $("wCards").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => showDetail(Number(b.dataset.i))));
-  $("wSummary").innerHTML = summarize(e.draws);
   const wh = document.querySelector(".whole");
   wh.classList.toggle("few", e.draws.length <= 4);
   wh.style.setProperty("--n", e.draws.length);
   $("saveBtn").disabled = !!e.saved;
   $("saveBtn").textContent = e.saved ? "Kept in your journal" : "Keep in journal";
+  if (!e.ai) requestReading(e);
+  else renderReading();
   openVeil("whole");
+}
+
+// ---------- the reading, written for this person by Claude (api/reading.js) ----------
+// If the AI isn't available, the page quietly shows the patterns in the cards instead.
+const paras = (text) => text.trim().split(/\n\s*\n/).map((p) => `<p>${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
+
+function renderReading() {
+  const e = current;
+  if (!e) return;
+  const ai = e.ai || { state: "off" };
+  const box = $("wSummary"), note = $("wNote");
+  const live = ai.state === "loading" || ai.state === "streaming" || ai.state === "done";
+  document.querySelector(".whole").classList.toggle("ai", live);
+  box.classList.toggle("ai-text", live);
+  box.setAttribute("aria-busy", String(ai.state === "loading" || ai.state === "streaming"));
+  if (ai.state === "loading") {
+    box.innerHTML = '<p class="w-listening">The trees are listening<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>';
+    note.textContent = "";
+  } else if (ai.state === "streaming") {
+    box.innerHTML = paras(ai.text).replace(/<\/p>$/, '<span class="quill" aria-hidden="true"></span></p>');
+    note.textContent = "The trees are speaking…";
+  } else if (ai.state === "done") {
+    box.innerHTML = paras(ai.text);
+    note.textContent = "Written for you by Claude, an AI, from the cards you drew.";
+  } else {
+    box.innerHTML = summarize(e.draws);
+    note.innerHTML = ai.message ? `${esc(ai.message)} <button class="quiet-btn" type="button" id="retryBtn">Ask again</button>` : "";
+    const retry = $("retryBtn");
+    if (retry) retry.addEventListener("click", () => requestReading(e));
+  }
+}
+
+let renderQueued = false;
+function queueRender(e) {
+  if (renderQueued || current !== e) return;
+  renderQueued = true;
+  requestAnimationFrame(() => { renderQueued = false; if (current === e) renderReading(); });
+}
+
+async function requestReading(e) {
+  const ctrl = new AbortController();
+  e.ai = { state: "loading", text: "", ctrl };
+  if (current === e) renderReading();
+  let timer = setTimeout(() => ctrl.abort(), 45000); // the first words should come well before this
+  try {
+    const r = await fetch("/api/reading", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ spread: e.spreadKey, question: e.intention || "", draws: e.draws.map((d) => ({ id: d.card.id, reversed: !!d.reversed })) }),
+      signal: ctrl.signal,
+    });
+    if (!r.ok || !(r.headers.get("content-type") || "").startsWith("text/plain") || !r.body) {
+      let said = "";
+      try { said = (await r.json()).message || ""; } catch {}
+      throw Object.assign(new Error("unavailable"), { status: r.status, said });
+    }
+    e.ai.state = "streaming";
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      clearTimeout(timer);
+      timer = setTimeout(() => ctrl.abort(), 30000); // a stalled stream gives up after a while
+      e.ai.text += dec.decode(value, { stream: true });
+      queueRender(e);
+    }
+    e.ai.text += dec.decode();
+    if (!e.ai.text.trim()) throw new Error("empty");
+    e.ai.state = "done";
+    if (e.saved) keepReadingText(e);
+  } catch (err) {
+    if (e.ai.cancelled) return;
+    if (e.ai.text.trim().length > 400) { // most of it arrived; keep what came
+      e.ai.text = e.ai.text.trim() + "…";
+      e.ai.state = "done";
+    } else {
+      const quiet = err.status === 503 || err.status === 404 || err.status === 405; // not switched on yet: no note
+      const message = quiet ? "" : err.status === 429 && err.said ? err.said : "The trees were quiet just now, so here is what the cards show together.";
+      e.ai = { state: "off", message };
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+  if (current === e) renderReading();
+}
+
+function cancelReading(e) {
+  if (e && e.ai && e.ai.ctrl && (e.ai.state === "loading" || e.ai.state === "streaming")) {
+    e.ai.cancelled = true;
+    e.ai.ctrl.abort();
+  }
 }
 
 function summarize(draws) {
@@ -482,9 +574,10 @@ function summarize(draws) {
 
 function readingText(entry) {
   const head = `${SPREADS[entry.spreadKey].name}\n${entry.intention ? `Question: ${entry.intention}\n` : ""}`;
+  const words = entry.ai && entry.ai.state === "done" ? `\n\n${entry.ai.text.trim()}` : "";
   return head + "\n" + entry.draws.map((d) =>
     `${d.position}: ${d.card.name}${d.reversed ? " (reversed)" : ""}\n  ${d.reversed ? d.card.reversed : d.card.upright}`
-  ).join("\n\n");
+  ).join("\n\n") + words + "\n\nTarot of the Grove · treemedium.vercel.app/tarot";
 }
 
 // ---------- journal ----------
@@ -497,7 +590,8 @@ function saveCurrent() {
   const list = loadJournal();
   list.unshift({
     spreadKey: current.spreadKey, intention: current.intention, date: current.date,
-    draws: current.draws.map((d) => ({ id: d.card.id, reversed: d.reversed, position: d.position }))
+    draws: current.draws.map((d) => ({ id: d.card.id, reversed: d.reversed, position: d.position })),
+    ...(current.ai && current.ai.state === "done" ? { ai: current.ai.text } : {})
   });
   saveJournal(list);
   current.saved = true;
@@ -507,7 +601,17 @@ function saveCurrent() {
 
 function hydrate(entry) {
   const byId = Object.fromEntries(DECK.map((c) => [c.id, c]));
-  return { ...entry, saved: true, draws: entry.draws.map((d) => ({ ...d, card: byId[d.id], revealed: true })) };
+  return {
+    ...entry, saved: true, ai: entry.ai ? { state: "done", text: entry.ai } : undefined,
+    draws: entry.draws.map((d) => ({ ...d, card: byId[d.id], revealed: true }))
+  };
+}
+
+// A reading kept before its words finished arriving gets them once they do.
+function keepReadingText(e) {
+  const list = loadJournal();
+  const entry = list.find((x) => x.date === e.date);
+  if (entry && !entry.ai) { entry.ai = e.ai.text; saveJournal(list); }
 }
 
 function renderJournal() {
@@ -533,6 +637,7 @@ function renderJournal() {
 }
 
 async function reopen(raw) {
+  cancelReading(current);
   closeVeil("journal");
   closeVeil("whole");
   current = hydrate(raw);
@@ -569,6 +674,7 @@ function showFoot(mode) {
 }
 
 function restart() {
+  cancelReading(current);
   for (const id of [...openVeils]) closeVeil(id);
   phase = "idle";
   current = null;

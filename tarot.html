@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarot of the Grove · Free Tarot Reading | Tree Medium Patti</title>
+  <meta name="description" content="A free tarot reading beneath the World Tree. Set your intention, shuffle the full 78-card deck, and draw a Hecate's Triple Moon, Crossroads, or Tree of Life spread. From Tree Medium Patti." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0b120e" />
+  <link rel="canonical" href="https://treemedium.vercel.app/tarot" />
+  <meta property="og:site_name" content="KELA · The voices of the trees with Patti" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Tarot of the Grove · Free Tarot Reading | Tree Medium Patti" />
+  <meta property="og:description" content="Set your intention, shuffle, and draw. Hecate's Triple Moon, Crossroads, and Tree of Life spreads." />
+  <meta property="og:image" content="https://treemedium.vercel.app/assets/social/kela-tree-readings-social.jpg" />
+  <meta property="og:url" content="https://treemedium.vercel.app/tarot" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="stylesheet" href="assets/tarot/style.css?v=20261205-1" />
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <nav class="site-bar" aria-label="Site">
+    <a class="home-link" href="/"><img src="assets/kela-mark.svg" alt="" />Tree Medium Patti</a>
+    <a href="/reading">Request a free reading →</a>
+  </nav>
+
+  <header>
+    <div class="triple-moon" aria-hidden="true">☽◯☾</div>
+    <h1>Tarot of the Grove</h1>
+    <p class="subtitle">A free tarot reading beneath the World Tree · Hecate, keeper of the crossroads</p>
+  </header>
+
+  <main>
+    <section class="altar">
+      <label for="intention" class="label">Your question or intention</label>
+      <textarea id="intention" rows="2" placeholder="Speak it to the grove… e.g. What do the trees want me to know today?"></textarea>
+
+      <div class="controls">
+        <label class="label" for="spread">Spread</label>
+        <select id="spread"></select>
+        <label class="toggle"><input type="checkbox" id="reversals" checked /> Allow reversals</label>
+      </div>
+
+      <div class="buttons">
+        <button id="drawBtn" class="primary">🌿 Shuffle &amp; Draw</button>
+        <button id="revealBtn" class="ghost" disabled>Reveal all</button>
+      </div>
+    </section>
+
+    <section id="deckArea" class="deck-area" aria-live="polite">
+      <div class="deck-stack" id="deckStack" title="Click to shuffle and draw">
+        <div class="card back"></div><div class="card back"></div><div class="card back"></div>
+      </div>
+      <p class="hint">Breathe in. Hold your question. Then draw.</p>
+    </section>
+
+    <section id="spreadArea" class="spread hidden"></section>
+
+    <section id="reading" class="reading hidden">
+      <h2>The Reading</h2>
+      <p id="readingIntention" class="reading-intention"></p>
+      <div id="readingList"></div>
+      <div id="readingSummary" class="summary"></div>
+      <div class="buttons">
+        <button id="saveBtn" class="primary">Save to journal</button>
+        <button id="copyBtn" class="ghost">Copy reading</button>
+      </div>
+    </section>
+
+    <section class="journal">
+      <h2>Grove Journal</h2>
+      <p class="muted">Readings are saved only in this browser, never sent anywhere.</p>
+      <div id="journalList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>✦ For reflection and inspiration. Trust your own knowing. ✦</p>
+    <p>Want Patti to tune in for you? <a href="/reading">Request a free reading</a> · <a href="/">Home</a> · <a href="/privacy">Privacy</a></p>
+  </footer>
+
+  <script src="assets/tarot/cards.js?v=20261205-1"></script>
+  <script src="assets/tarot/app.js?v=20261205-1"></script>
+</body>
+</html>

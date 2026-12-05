@@ -1,88 +1,120 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tarot of the Grove · Free Tarot Reading | Tree Medium Patti</title>
-  <meta name="description" content="A free tarot reading beneath the World Tree. Set your intention, shuffle the full 78-card deck, and draw a Hecate's Triple Moon, Crossroads, or Tree of Life spread. From Tree Medium Patti." />
-  <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#0b120e" />
-  <link rel="canonical" href="https://treemedium.vercel.app/tarot" />
-  <meta property="og:site_name" content="KELA · The voices of the trees with Patti" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Tarot of the Grove · Free Tarot Reading | Tree Medium Patti" />
-  <meta property="og:description" content="Set your intention, shuffle, and draw. Hecate's Triple Moon, Crossroads, and Tree of Life spreads." />
-  <meta property="og:image" content="https://treemedium.vercel.app/assets/social/kela-tree-readings-social.jpg" />
-  <meta property="og:url" content="https://treemedium.vercel.app/tarot" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
-  <link rel="manifest" href="site.webmanifest" />
-  <link rel="stylesheet" href="assets/tarot/style.css?v=20261205-1" />
-</head>
-<body>
-  <div class="stars" aria-hidden="true"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tarot of the Grove · A free tarot reading | KELA with Patti</title>
+    <meta name="description" content="A free tarot reading beneath the World Tree. Hold your question, shuffle the full 78-card deck, and draw Hecate's Triple Moon, the Crossroads, or the Tree of Life. From Tree Medium Patti." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#110c16" />
+    <link rel="canonical" href="https://treemedium.vercel.app/tarot" />
+    <meta property="og:site_name" content="KELA · The voices of the trees with Patti" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Tarot of the Grove | Tree Medium Patti" />
+    <meta property="og:description" content="Hold your question. Shuffle. Draw from the trees. A free tarot reading from Tree Medium Patti." />
+    <meta property="og:image" content="https://treemedium.vercel.app/assets/social/kela-tree-readings-social.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content="https://treemedium.vercel.app/tarot" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Tarot of the Grove | Tree Medium Patti" />
+    <meta name="twitter:image" content="https://treemedium.vercel.app/assets/social/kela-tree-readings-social.jpg" />
+    <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
+    <link rel="manifest" href="site.webmanifest" />
+    <link rel="stylesheet" href="simple.css?v=20261127-36" />
+    <link rel="stylesheet" href="home.css?v=20261204-36" />
+    <link rel="stylesheet" href="assets/tarot/style.css?v=20261205-4" />
+    <script>document.documentElement.classList.add("js");</script>
+    <script src="simple.js?v=20261204-2" defer></script>
+  </head>
+  <body class="home inner tarot-page">
+    <a class="skip-link" href="#main">Skip to content</a>
 
-  <nav class="site-bar" aria-label="Site">
-    <a class="home-link" href="/"><img src="assets/kela-mark.svg" alt="" />Tree Medium Patti</a>
-    <a href="/reading">Request a free reading →</a>
-  </nav>
+    <header class="top" data-top>
+      <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><span class="brand-name"><b>KELA</b><span class="brand-he" lang="he" aria-hidden="true">קֶלַע</span></span><span>the voices of the trees with Patti</span></a>
+      <a class="top-book" href="/">Home</a>
+    </header>
 
-  <header>
-    <div class="triple-moon" aria-hidden="true">☽◯☾</div>
-    <h1>Tarot of the Grove</h1>
-    <p class="subtitle">A free tarot reading beneath the World Tree · Hecate, keeper of the crossroads</p>
-  </header>
+    <main id="main">
+      <section class="scene scene-dark page-hero" data-theme="dark" aria-labelledby="tarot-title">
+        <div class="scene-inner narrow">
+          <p class="label" data-reveal>Tarot of the Grove</p>
+          <h1 id="tarot-title" data-reveal>Draw from the trees.</h1>
+          <p class="lead" data-reveal>Hold one question in your heart. Shuffle the full deck, and let the cards fall beneath the World Tree, where Hecate keeps the crossroads.</p>
+          <p class="page-meta" data-reveal>Free, always. Your question and your cards stay in this browser and are never sent anywhere.</p>
+        </div>
+      </section>
 
-  <main>
-    <section class="altar">
-      <label for="intention" class="label">Your question or intention</label>
-      <textarea id="intention" rows="2" placeholder="Speak it to the grove… e.g. What do the trees want me to know today?"></textarea>
+      <section class="page-body scene-light tarot-altar" data-theme="light" aria-labelledby="altar-title">
+        <div class="page-wrap tarot-wrap">
+          <h2 class="kicker" id="altar-title">Begin</h2>
+          <div class="altar-grid">
+            <div class="field">
+              <label for="intention" class="field-label">Your question</label>
+              <textarea id="intention" rows="2" placeholder="What do the trees want me to know today?"></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label" for="spread">The spread</label>
+              <select id="spread"></select>
+              <label class="toggle"><input type="checkbox" id="reversals" checked /> Allow reversed cards</label>
+            </div>
+          </div>
+          <div class="altar-actions">
+            <button id="drawBtn" class="cta cta-dark" type="button">Shuffle &amp; Draw</button>
+            <button id="revealBtn" class="cta-text" type="button" disabled>Turn all cards</button>
+          </div>
+        </div>
+      </section>
 
-      <div class="controls">
-        <label class="label" for="spread">Spread</label>
-        <select id="spread"></select>
-        <label class="toggle"><input type="checkbox" id="reversals" checked /> Allow reversals</label>
-      </div>
+      <section class="scene-dark tarot-table" data-theme="dark" aria-label="The cards">
+        <div class="table-inner">
+          <div id="deckArea" class="deck-area" aria-live="polite">
+            <div class="deck-stack" id="deckStack" role="button" tabindex="0" aria-label="Shuffle and draw">
+              <div class="card back"></div><div class="card back"></div><div class="card back"></div>
+            </div>
+            <p class="hint">Breathe in. Hold your question. Then draw.</p>
+          </div>
+          <div id="spreadArea" class="spread hidden"></div>
+        </div>
+      </section>
 
-      <div class="buttons">
-        <button id="drawBtn" class="primary">🌿 Shuffle &amp; Draw</button>
-        <button id="revealBtn" class="ghost" disabled>Reveal all</button>
-      </div>
-    </section>
+      <section id="reading" class="page-body scene-light tarot-reading hidden" data-theme="light" aria-labelledby="reading-title">
+        <div class="page-wrap reading-wrap">
+          <p class="label">The reading</p>
+          <h2 id="reading-title" class="reading-title">What the grove says.</h2>
+          <p id="readingIntention" class="reading-intention"></p>
+          <div id="readingList"></div>
+          <div id="readingSummary" class="summary"></div>
+          <div class="altar-actions">
+            <button id="saveBtn" class="cta cta-dark" type="button">Keep in journal</button>
+            <button id="copyBtn" class="cta-text" type="button">Copy reading</button>
+          </div>
+          <div class="invite">
+            <p>Want Patti to tune in with the trees for you?</p>
+            <a class="cta cta-dark" href="/reading">Request a free reading</a>
+          </div>
+        </div>
+      </section>
 
-    <section id="deckArea" class="deck-area" aria-live="polite">
-      <div class="deck-stack" id="deckStack" title="Click to shuffle and draw">
-        <div class="card back"></div><div class="card back"></div><div class="card back"></div>
-      </div>
-      <p class="hint">Breathe in. Hold your question. Then draw.</p>
-    </section>
+      <section class="page-body scene-light tarot-journal" data-theme="light" aria-labelledby="journal-title">
+        <div class="page-wrap reading-wrap">
+          <h2 class="kicker" id="journal-title">Your journal</h2>
+          <p class="journal-note">Readings you keep are saved only in this browser.</p>
+          <div id="journalList"></div>
+        </div>
+      </section>
+    </main>
 
-    <section id="spreadArea" class="spread hidden"></section>
+    <div class="page-foot scene-dark" data-theme="dark">
+      <footer class="footer footer-dark">
+        <p class="social"><a href="/">Home</a> · <a href="https://www.tiktok.com/@patti_treemedium" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.instagram.com/treemediumpatti/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.threads.com/@treemediumpatti" target="_blank" rel="noopener">Threads</a></p>
+        <p><a href="/reading">Free reading</a> · <a href="/self-care">Self-care</a> · <a href="mailto:treemedium@proton.me">treemedium@proton.me</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+        <p class="fine">© 2026 Lumen Pleroma LLC. Tarot is spiritual reflection, not medical, psychological, or legal advice. In crisis? Call or text <a href="tel:988">988</a>, free, 24/7.</p>
+      </footer>
+    </div>
 
-    <section id="reading" class="reading hidden">
-      <h2>The Reading</h2>
-      <p id="readingIntention" class="reading-intention"></p>
-      <div id="readingList"></div>
-      <div id="readingSummary" class="summary"></div>
-      <div class="buttons">
-        <button id="saveBtn" class="primary">Save to journal</button>
-        <button id="copyBtn" class="ghost">Copy reading</button>
-      </div>
-    </section>
-
-    <section class="journal">
-      <h2>Grove Journal</h2>
-      <p class="muted">Readings are saved only in this browser, never sent anywhere.</p>
-      <div id="journalList"></div>
-    </section>
-  </main>
-
-  <footer>
-    <p>✦ For reflection and inspiration. Trust your own knowing. ✦</p>
-    <p>Want Patti to tune in for you? <a href="/reading">Request a free reading</a> · <a href="/">Home</a> · <a href="/privacy">Privacy</a></p>
-  </footer>
-
-  <script src="assets/tarot/cards.js?v=20261205-1"></script>
-  <script src="assets/tarot/app.js?v=20261205-1"></script>
-</body>
+    <script src="assets/tarot/cards.js?v=20261205-4"></script>
+    <script src="assets/tarot/app.js?v=20261205-4"></script>
+  </body>
 </html>

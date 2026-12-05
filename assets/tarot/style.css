@@ -1,151 +1,123 @@
-/* Cormorant Garamond, self-hosted like the rest of the site (SIL OFL). */
-@font-face { font-family: "Cormorant Garamond"; src: url("../fonts/cormorant-garamond-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; src: url("../fonts/cormorant-garamond-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Cormorant Garamond"; src: url("../fonts/cormorant-garamond-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+/* Tarot of the Grove: built on the site system (simple.css + home.css).
+   Night #110c16 · ivory #f4efe6 · gold as a hairline only. Square corners, outlined buttons. */
 
-:root {
-  --night: #0b120e;
-  --forest: #14241b;
-  --moss: #2f4a36;
-  --leaf: #6fa36b;
-  --silver: #d9dfe6;
-  --moon: #f4efd8;
-  --gold: #c9a95c;
-  --ember: #e07a3f;
-  --violet: #8b6bb0;
-  --card-w: 130px;
-  --card-h: 216px;
+.tarot-page {
+  --card-w: 136px;
+  --card-h: 224px;
+  --card-night: #17111e;
+}
+.tarot-page .hidden { display: none !important; }
+
+/* Kicker heads, same as the self-care groups */
+.tarot-page .kicker {
+  font: 600 0.84rem/1 var(--sans); letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-ink);
+  padding-top: 26px; margin: 0 0 32px; border-top: 1px solid var(--rule-light);
 }
 
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  color: var(--silver);
-  font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 19px;
-  background:
-    radial-gradient(ellipse at top, #1f3a2a 0%, transparent 60%),
-    radial-gradient(ellipse at bottom, #1a1430 0%, transparent 55%),
-    var(--night);
-  background-attachment: fixed;
+/* ---------- Begin (ivory) ---------- */
+.tarot-wrap { max-width: 920px; }
+.altar-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 5vw, 64px); }
+.field { display: flex; flex-direction: column; }
+.field-label { font: 600 0.7rem/1.4 var(--sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-ink); margin-bottom: 14px; }
+.tarot-page textarea,
+.tarot-page select {
+  font: 400 1.3rem/1.45 var(--serif); color: var(--ink-h); background: transparent;
+  border: 0; border-bottom: 1px solid var(--rule-light); border-radius: 0; padding: 6px 0 12px; width: 100%;
+  resize: none; transition: border-color 0.3s var(--ease);
 }
-
-.stars {
-  position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image:
-    radial-gradient(1px 1px at 10% 20%, #fff8 50%, transparent),
-    radial-gradient(1px 1px at 30% 70%, #fff6 50%, transparent),
-    radial-gradient(1.5px 1.5px at 55% 15%, #fffa 50%, transparent),
-    radial-gradient(1px 1px at 75% 45%, #fff7 50%, transparent),
-    radial-gradient(1px 1px at 90% 80%, #fff5 50%, transparent),
-    radial-gradient(1.5px 1.5px at 40% 40%, #fff6 50%, transparent),
-    radial-gradient(1px 1px at 65% 90%, #fff5 50%, transparent);
-  animation: twinkle 6s ease-in-out infinite alternate;
+.tarot-page textarea::placeholder { color: rgba(21, 16, 27, 0.38); font-style: italic; }
+.tarot-page textarea:focus,
+.tarot-page select:focus { outline: none; border-bottom-color: var(--ink-h); }
+.tarot-page select {
+  appearance: none; cursor: pointer; padding-right: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2315101b' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 4px center;
 }
-@keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
+.toggle { display: flex; align-items: center; gap: 10px; margin-top: 18px; font-size: 1.05rem; color: var(--ink-soft); cursor: pointer; }
+.toggle input { appearance: none; width: 16px; height: 16px; border: 1px solid var(--ink-h); margin: 0; display: grid; place-content: center; cursor: pointer; }
+.toggle input::before { content: ""; width: 8px; height: 8px; background: var(--ink-h); transform: scale(0); transition: transform 0.2s var(--ease); }
+.toggle input:checked::before { transform: scale(1); }
+.toggle input:focus-visible { outline: 1px solid var(--gold-ink); outline-offset: 3px; }
 
-header, main, footer { position: relative; z-index: 1; }
-
-header { text-align: center; padding: 2.5rem 1rem 1rem; }
-.triple-moon { font-size: 2rem; color: var(--moon); letter-spacing: .3em; text-shadow: 0 0 18px #f4efd888; }
-h1 {
-  font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-size: clamp(2rem, 6vw, 3.4rem);
-  margin: .3rem 0; color: var(--moon); letter-spacing: .08em;
-  text-shadow: 0 0 24px #6fa36b66;
+.altar-actions { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-top: clamp(36px, 6vh, 56px); }
+.cta-text {
+  font: 600 0.68rem/1 var(--sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-h);
+  background: none; border: 0; border-bottom: 1px solid currentColor; padding: 6px 0; cursor: pointer; transition: opacity 0.3s;
 }
-h2 { font-family: "Cormorant Garamond", Georgia, serif; color: var(--gold); font-weight: 400; letter-spacing: .06em; }
-.subtitle { font-style: italic; color: var(--leaf); margin: 0; }
+.cta-text:hover:not(:disabled) { opacity: 0.6; }
+.cta-text:disabled, .cta:disabled { opacity: 0.32; cursor: default; }
+.cta-dark:disabled:hover { background: transparent; color: var(--ink-h); }
 
-main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+/* ---------- The table (night) ---------- */
+.tarot-table { padding: clamp(72px, 11vh, 120px) clamp(22px, 6vw, 96px); border-top: 1px solid var(--rule-dark); }
+.table-inner { max-width: 1140px; margin: 0 auto; }
+.deck-area { text-align: center; }
+.deck-area.dealt-out { display: none; }
+.hint { margin: 34px 0 0; font-style: italic; font-size: 1.1rem; color: var(--night-soft); }
 
-.altar {
-  max-width: 640px; margin: 0 auto 1.5rem; padding: 1.4rem;
-  background: #14241bcc; border: 1px solid var(--moss); border-radius: 18px;
-  box-shadow: 0 0 40px #0008, inset 0 0 30px #6fa36b11;
-}
-.label { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-size: .8rem; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; margin-bottom: .4rem; }
-textarea, select {
-  width: 100%; background: #0b120e; color: var(--moon); border: 1px solid var(--moss);
-  border-radius: 10px; padding: .7rem .9rem; font: inherit; resize: vertical;
-}
-textarea:focus, select:focus { outline: 2px solid var(--leaf); outline-offset: 1px; }
-.controls { display: grid; grid-template-columns: 1fr; gap: .4rem; margin-top: 1rem; }
-.toggle { display: flex; align-items: center; gap: .5rem; margin-top: .4rem; cursor: pointer; }
-.toggle input { accent-color: var(--leaf); width: 18px; height: 18px; }
-
-.buttons { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.2rem; }
-button {
-  font-family: "Cormorant Garamond", Georgia, serif; font-size: .95rem; letter-spacing: .06em; cursor: pointer;
-  padding: .75rem 1.4rem; border-radius: 999px; transition: transform .15s, box-shadow .2s, opacity .2s;
-}
-button.primary { background: linear-gradient(135deg, var(--moss), #4f7a4b); color: var(--moon); border: 1px solid var(--leaf); box-shadow: 0 0 18px #6fa36b44; }
-button.ghost { background: transparent; color: var(--silver); border: 1px solid var(--moss); }
-button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 0 24px #6fa36b66; }
-button:disabled { opacity: .4; cursor: default; }
-
-/* Deck */
-.deck-area { text-align: center; margin: 1rem 0 2rem; }
 .deck-stack { position: relative; width: var(--card-w); height: var(--card-h); margin: 0 auto; cursor: pointer; }
-.deck-stack .card { position: absolute; inset: 0; }
-.deck-stack .card:nth-child(2) { transform: translate(4px, -4px) rotate(2deg); }
-.deck-stack .card:nth-child(3) { transform: translate(8px, -8px) rotate(4deg); }
-.deck-stack.shuffling .card:nth-child(1) { animation: shuffleA .5s ease-in-out 3; }
-.deck-stack.shuffling .card:nth-child(3) { animation: shuffleB .5s ease-in-out 3; }
-@keyframes shuffleA { 50% { transform: translateX(-80px) rotate(-12deg); } }
-@keyframes shuffleB { 50% { transform: translateX(80px) rotate(12deg); } }
-.hint { font-style: italic; color: #a9b5ad; }
+.deck-stack:focus-visible { outline: 1px solid var(--gold-h); outline-offset: 10px; }
+.deck-stack .card { position: absolute; inset: 0; transition: transform 0.5s var(--ease); }
+.deck-stack .card:nth-child(2) { transform: translate(3px, -3px); }
+.deck-stack .card:nth-child(3) { transform: translate(6px, -6px); }
+.deck-stack:hover .card:nth-child(3) { transform: translate(8px, -10px); }
+.deck-stack.shuffling .card:nth-child(1) { animation: shuffleA 0.55s var(--ease) 3; }
+.deck-stack.shuffling .card:nth-child(3) { animation: shuffleB 0.55s var(--ease) 3; }
+@keyframes shuffleA { 50% { transform: translateX(-70px) rotate(-6deg); } }
+@keyframes shuffleB { 50% { transform: translateX(70px) rotate(6deg); } }
 
-/* Cards */
-.card {
-  width: var(--card-w); height: var(--card-h); border-radius: 12px;
-  box-shadow: 0 6px 20px #000a;
-}
+/* Cards: night paper, gold hairline frame */
+.card { width: var(--card-w); height: var(--card-h); background: var(--card-night); border: 1px solid rgba(201, 164, 95, 0.55); }
 .card.back {
-  border: 2px solid var(--gold);
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 216'><rect width='130' height='216' fill='%2314241b'/><rect x='7' y='7' width='116' height='202' rx='8' fill='none' stroke='%23c9a95c' stroke-width='1'/><g stroke='%236fa36b' stroke-width='1.2' fill='none'><path d='M65 30 L40 52 L90 52 Z M40 52 L40 88 L65 108 L90 88 L90 52 M40 88 L65 66 L90 88 M65 30 L65 170 M40 52 L65 108 L90 52 M40 88 L40 130 L65 150 L90 130 L90 88 M40 130 L65 108 L90 130'/></g><g fill='%230b120e' stroke='%23c9a95c' stroke-width='1.2'><circle cx='65' cy='30' r='6'/><circle cx='40' cy='52' r='6'/><circle cx='90' cy='52' r='6'/><circle cx='40' cy='88' r='6'/><circle cx='90' cy='88' r='6'/><circle cx='65' cy='108' r='6'/><circle cx='40' cy='130' r='6'/><circle cx='90' cy='130' r='6'/><circle cx='65' cy='150' r='6'/><circle cx='65' cy='176' r='6'/></g><path d='M65 176 q-20 14 -34 22 M65 176 q20 14 34 22 M65 176 v24' stroke='%23c9a95c' stroke-width='1' fill='none'/><text x='65' y='20' text-anchor='middle' fill='%23f4efd8' font-size='10'>☽◯☾</text></svg>") center/cover;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 136 224'><rect x='8.5' y='8.5' width='119' height='207' fill='none' stroke='%23c9a45f' stroke-opacity='.45'/><g stroke='%23c9a45f' stroke-opacity='.8' stroke-width='.8' fill='none'><path d='M68 46 L44 66 L92 66 Z M44 66 V98 L68 116 L92 98 V66 M44 98 L68 80 L92 98 M68 46 V176 M44 66 L68 116 L92 66 M44 98 V136 L68 154 L92 136 V98 M44 136 L68 116 L92 136'/></g><g fill='%2317111e' stroke='%23c9a45f' stroke-width='.9'><circle cx='68' cy='46' r='4.5'/><circle cx='44' cy='66' r='4.5'/><circle cx='92' cy='66' r='4.5'/><circle cx='44' cy='98' r='4.5'/><circle cx='92' cy='98' r='4.5'/><circle cx='68' cy='116' r='4.5'/><circle cx='44' cy='136' r='4.5'/><circle cx='92' cy='136' r='4.5'/><circle cx='68' cy='154' r='4.5'/><circle cx='68' cy='176' r='4.5'/></g><path d='M68 176 q-18 12 -30 20 M68 176 q18 12 30 20 M68 176 v22' stroke='%23c9a45f' stroke-opacity='.6' stroke-width='.8' fill='none'/><path d='M57 26 a6 6 0 1 0 0 10 a5 5 0 1 1 0 -10 Z M79 26 a6 6 0 1 1 0 10 a5 5 0 1 0 0 -10 Z' fill='%23c9a45f' fill-opacity='.75'/><circle cx='68' cy='31' r='5' fill='none' stroke='%23c9a45f' stroke-opacity='.75' stroke-width='.9'/></svg>") center / 100% 100% no-repeat,
+    var(--card-night);
 }
 
-.slot { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
-.slot-label { font-family: "Cormorant Garamond", Georgia, serif; font-size: .72rem; letter-spacing: .05em; color: var(--gold); text-align: center; max-width: 150px; line-height: 1.3; }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.slot-label {
+  font: 600 0.62rem/1.5 var(--sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold-h);
+  text-align: center; max-width: 160px;
+}
 
-.flip { width: var(--card-w); height: var(--card-h); perspective: 900px; cursor: pointer; }
-.flip-inner { position: relative; width: 100%; height: 100%; transition: transform .8s cubic-bezier(.3,.8,.3,1); transform-style: preserve-3d; }
+.flip { width: var(--card-w); height: var(--card-h); perspective: 1000px; cursor: pointer; }
+.flip:focus-visible { outline: 1px solid var(--gold-h); outline-offset: 6px; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform 0.9s var(--ease); transform-style: preserve-3d; }
 .flip.revealed .flip-inner { transform: rotateY(180deg); }
 .flip .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .flip .face.front { transform: rotateY(180deg); }
 .flip.revealed.reversed .front .card-body { transform: rotate(180deg); }
-.flip.dealt { animation: deal .6s ease-out both; }
-@keyframes deal { from { opacity: 0; transform: translateY(-60px) scale(.8); } }
+.flip.dealt { animation: deal 0.7s var(--ease) both; }
+@keyframes deal { from { opacity: 0; transform: translateY(-24px); } }
 
-.card.face-card { border: 2px solid var(--gold); overflow: hidden; }
+.card.face-card { position: relative; }
+.card.face-card::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(201, 164, 95, 0.35); pointer-events: none; }
 .card-body {
-  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: .55rem .4rem; transition: transform .6s;
-  background: radial-gradient(circle at 50% 42%, var(--glow, #6fa36b55), transparent 65%), linear-gradient(180deg, #14241b, #0b120e);
+  position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 18px 12px 16px; transition: transform 0.6s var(--ease);
 }
-.card-num { font-family: "Cormorant Garamond", Georgia, serif; color: var(--gold); font-size: .8rem; }
-.card-glyph { font-size: 3.2rem; color: var(--moon); text-shadow: 0 0 16px var(--glow, #6fa36b); line-height: 1; }
-.card-name { font-family: "Cormorant Garamond", Georgia, serif; font-size: .72rem; color: var(--moon); text-align: center; line-height: 1.2; }
-.card-branches { width: 80%; height: 14px; opacity: .6; }
-
-.suit-Major    { --glow: #c9a95c88; }
-.suit-Wands    { --glow: #e07a3f88; }
-.suit-Cups     { --glow: #5b9bd588; }
-.suit-Swords   { --glow: #d9dfe688; }
-.suit-Pentacles{ --glow: #6fa36b99; }
+.card-num { font: 500 0.95rem/1 var(--serif); letter-spacing: 0.18em; color: var(--gold-h); }
+.card-glyph { font: 300 3rem/1 var(--serif); color: #efe8dd; }
+.card-branches { width: 64%; height: 12px; }
+.card-branches path { stroke: var(--gold-h); stroke-width: 0.8; opacity: 0.7; }
+.card-name { font: 600 0.6rem/1.45 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: #efe8dd; text-align: center; }
+/* Suits: a whisper of tone, gold stays the accent */
+.suit-Wands .card-glyph { color: #e9c6a1; }
+.suit-Cups .card-glyph { color: #c8d3e6; }
+.suit-Swords .card-glyph { color: #e4e1ea; }
+.suit-Pentacles .card-glyph { color: #cfdcc3; }
+.suit-Major .card-glyph { color: var(--gold-h); }
 
 /* Spread layouts */
-.spread { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4rem; margin: 1rem 0 2rem; }
+.spread { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(22px, 4vw, 48px); }
 .spread.crossroads { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; }
 .spread.crossroads .slot:nth-child(1) { grid-column: 2; grid-row: 2; }
 .spread.crossroads .slot:nth-child(2) { grid-column: 1; grid-row: 1; }
 .spread.crossroads .slot:nth-child(3) { grid-column: 3; grid-row: 1; }
 .spread.crossroads .slot:nth-child(4) { grid-column: 2; grid-row: 1; }
-
-.spread.tree { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: .6rem 2.4rem; --card-w: 96px; --card-h: 160px; }
-.spread.tree .card-glyph { font-size: 2.3rem; }
+.spread.tree { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 14px clamp(28px, 6vw, 72px); --card-w: 98px; --card-h: 162px; }
+.spread.tree .card-glyph { font-size: 2.2rem; }
+.spread.tree .card-name { font-size: 0.52rem; letter-spacing: 0.14em; }
+.spread.tree .slot { gap: 10px; }
 .spread.tree .slot:nth-child(1)  { grid-column: 2; grid-row: 1; }
 .spread.tree .slot:nth-child(2)  { grid-column: 3; grid-row: 2; }
 .spread.tree .slot:nth-child(3)  { grid-column: 1; grid-row: 2; }
@@ -157,40 +129,50 @@ button:disabled { opacity: .4; cursor: default; }
 .spread.tree .slot:nth-child(9)  { grid-column: 2; grid-row: 6; }
 .spread.tree .slot:nth-child(10) { grid-column: 2; grid-row: 7; }
 
-/* Reading */
-.reading, .journal {
-  max-width: 760px; margin: 0 auto 2rem; padding: 1.4rem 1.6rem;
-  background: #14241bcc; border: 1px solid var(--moss); border-radius: 18px;
+/* ---------- Reading (ivory) ---------- */
+.reading-wrap { max-width: 800px; }
+.tarot-reading .label { color: var(--gold-ink); margin-bottom: 1.6em; }
+.reading-title { font-family: var(--serif); font-weight: 300; font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.08; margin: 0 0 0.5em; color: var(--ink-h); }
+.reading-intention { font-style: italic; font-size: 1.3rem; line-height: 1.5; color: var(--ink-h) !important; margin: 0 0 2.4em; }
+.reading-item { padding: 30px 0; border-top: 1px solid var(--rule-light); animation: rise 0.7s var(--ease) both; }
+.reading-item .pos { font: 600 0.68rem/1.4 var(--sans); letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-ink); margin-bottom: 12px; }
+.reading-item h3 { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; line-height: 1.15; margin: 0 0 6px; color: var(--ink-h); }
+.reading-item .kw { font-style: italic; font-size: 1.08rem; color: var(--ink-soft); margin-bottom: 10px; }
+.reading-item p { font-size: 1.18rem; line-height: 1.65; margin: 0; }
+.rev-tag { font: 600 0.62rem/1 var(--sans); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold-ink); vertical-align: middle; margin-left: 10px; }
+.summary { margin-top: 8px; padding: 30px 0 0; border-top: 1px solid var(--ink-h); }
+.summary p { font-size: 1.15rem; line-height: 1.6; margin: 0 0 12px; }
+.summary b { font-weight: 600; color: var(--ink-h); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+
+.invite { margin-top: clamp(56px, 9vh, 90px); padding-top: 34px; border-top: 1px solid var(--rule-light); display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.invite p { font-size: 1.3rem; font-style: italic; margin: 0; color: var(--ink-h) !important; }
+
+/* ---------- Journal (ivory) ---------- */
+.tarot-journal { padding-top: 0; }
+.journal-note { font-style: italic; margin: -12px 0 24px; }
+.journal-entry { border-bottom: 1px solid var(--rule-light); padding: 18px 0; }
+.journal-entry summary { cursor: pointer; list-style: none; font-size: 1.12rem; line-height: 1.55; color: var(--ink-h); }
+.journal-entry summary::-webkit-details-marker { display: none; }
+.journal-entry .date { font: 600 0.66rem/1 var(--sans); letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold-ink); }
+.journal-entry small { color: var(--ink-soft); font-size: 1rem; }
+.journal-entry .del { margin-top: 14px; }
+.muted { font-style: italic; color: var(--ink-soft); }
+
+@media (max-width: 720px) {
+  .tarot-page { --card-w: 98px; --card-h: 162px; }
+  .card-glyph { font-size: 2.2rem; }
+  .card-name { font-size: 0.5rem; letter-spacing: 0.14em; }
+  .card-body { padding: 13px 8px 12px; }
+  .altar-grid { grid-template-columns: 1fr; }
+  .spread.tree { --card-w: 70px; --card-h: 116px; gap: 10px 14px; }
+  .spread.tree .card-glyph { font-size: 1.5rem; }
+  .spread.tree .card-name { font-size: 0.42rem; letter-spacing: 0.08em; }
+  .spread.tree .slot-label { font-size: 0.48rem; letter-spacing: 0.14em; max-width: 90px; }
+  .slot-label { font-size: 0.55rem; max-width: 100px; }
+  .invite { flex-direction: column; align-items: flex-start; }
 }
-.reading-intention { font-style: italic; color: var(--moon); border-left: 3px solid var(--leaf); padding-left: .8rem; }
-.reading-item { padding: .9rem 0; border-bottom: 1px solid #2f4a3666; animation: fadeIn .6s both; }
-.reading-item h3 { margin: 0 0 .2rem; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 400; font-size: 1.05rem; color: var(--moon); }
-.reading-item .pos { color: var(--gold); font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; font-family: "Cormorant Garamond", Georgia, serif; }
-.reading-item .kw { color: var(--leaf); font-style: italic; }
-.rev-tag { color: var(--violet); font-size: .85rem; }
-.summary { margin-top: 1rem; padding: 1rem; border-radius: 12px; background: #0b120e99; border: 1px dashed var(--gold); }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } }
-
-.journal-entry { padding: .7rem 0; border-bottom: 1px solid #2f4a3666; }
-.journal-entry .date { color: var(--gold); font-size: .85rem; }
-.journal-entry .del { float: right; padding: .2rem .7rem; font-size: .7rem; }
-.muted { color: #a9b5ad; font-style: italic; margin-top: 0; }
-
-.hidden { display: none !important; }
-footer { text-align: center; padding: 2rem 1rem 3rem; color: #a9b5ad; font-style: italic; }
-
-@media (max-width: 600px) {
-  :root { --card-w: 96px; --card-h: 160px; }
-  .card-glyph { font-size: 2.3rem; }
-  .spread.tree { --card-w: 70px; --card-h: 116px; gap: .4rem 1rem; }
-  .spread.tree .card-glyph { font-size: 1.6rem; }
-  .spread.tree .card-name { font-size: .55rem; }
-  .slot-label { font-size: .6rem; max-width: 100px; }
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner, .card-body, .deck-stack .card { transition: none; }
+  .flip.dealt, .reading-item, .deck-stack.shuffling .card { animation: none !important; }
 }
-
-/* Tree Medium site link-back */
-.site-bar { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; max-width: 1100px; margin: 0 auto; padding: 1rem 1.2rem 0; }
-.site-bar a { color: var(--silver); text-decoration: none; font-size: .95rem; letter-spacing: .04em; opacity: .85; }
-.site-bar a:hover { opacity: 1; color: var(--moon); }
-.site-bar .home-link img { width: 22px; height: 22px; vertical-align: -5px; margin-right: .35rem; }
-footer a { color: var(--leaf); }

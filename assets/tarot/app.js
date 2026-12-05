@@ -38,7 +38,7 @@ function cardFaceHTML(card) {
     <div class="card face-card suit-${suitClass}">
       <div class="card-body">
         <div class="card-num">${cardLabelNum(card)}</div>
-        <div class="card-glyph">${card.glyph}</div>
+        <div class="card-glyph">${card.glyph}&#xFE0E;</div>
         <svg class="card-branches" viewBox="0 0 100 14" aria-hidden="true">
           <path d="M50 14 V2 M50 8 Q35 2 20 4 M50 8 Q65 2 80 4 M50 11 Q30 10 10 12 M50 11 Q70 10 90 12"
                 stroke="#6fa36b" stroke-width="1.2" fill="none"/>
@@ -87,7 +87,8 @@ function draw() {
   setTimeout(() => {
     stack.classList.remove("shuffling");
     $("drawBtn").disabled = false;
-    $("drawBtn").textContent = "🌿 Draw again";
+    $("drawBtn").textContent = "Draw again";
+    $("deckArea").classList.add("dealt-out");
     renderSpread();
   }, 1500);
 }
@@ -146,21 +147,21 @@ function summarize(draws) {
   draws.forEach((d) => { if (d.card.suit) suitCount[d.card.suit] = (suitCount[d.card.suit] || 0) + 1; });
   const lines = [];
 
-  if (majors / draws.length >= 0.5) lines.push("🌕 <b>Many Major Arcana</b> — this is a soul-level moment, larger forces are moving through your question.");
-  else if (majors === 0 && draws.length > 1) lines.push("🌱 <b>No Major Arcana</b> — this is in your hands; everyday choices shape the outcome.");
+  if (majors / draws.length >= 0.5) lines.push("<b>Many Major Arcana.</b> A soul-level moment; larger forces are moving through your question.");
+  else if (majors === 0 && draws.length > 1) lines.push("<b>No Major Arcana.</b> This rests in your hands; everyday choices shape what comes.");
 
   const top = Object.entries(suitCount).sort((a, b) => b[1] - a[1])[0];
   if (top && top[1] >= 2) {
     const s = SUITS[top[0]];
-    lines.push(`${s.symbol} <b>${top[0]} lead (${s.element})</b> — the energy centers on ${s.domain}.`);
+    lines.push(`<b>${top[0]} lead the reading.</b> ${s.element}: the energy centers on ${s.domain}.`);
   }
 
-  if (revs === 0) lines.push("✦ <b>All upright</b> — energy flows freely; the path is open.");
-  else if (revs / draws.length > 0.5) lines.push("☾ <b>Mostly reversed</b> — look inward; something is blocked, delayed or asking for healing first.");
-  else lines.push(`☾ <b>${revs} reversed</b> — notice where energy is held back; that is your work.`);
+  if (revs === 0) lines.push("<b>All upright.</b> The energy flows freely; the path is open.");
+  else if (revs / draws.length > 0.5) lines.push("<b>Mostly reversed.</b> Look inward; something is blocked, delayed, or asking for healing first.");
+  else lines.push(`<b>${revs} reversed.</b> Notice where energy is held back; that is your work.`);
 
   const last = draws[draws.length - 1];
-  lines.push(`🗝 <b>Final card:</b> ${esc(last.card.name)}${last.reversed ? " (reversed)" : ""} — ${esc(last.reversed ? last.card.reversed : last.card.upright)}`);
+  lines.push(`<b>The final card, ${esc(last.card.name)}${last.reversed ? " reversed" : ""}.</b> ${esc(last.reversed ? last.card.reversed : last.card.upright)}`);
   return lines.map((l) => `<p>${l}</p>`).join("");
 }
 
@@ -168,7 +169,7 @@ function readingHTML(entry) {
   return entry.draws.map((d) => `
     <div class="reading-item">
       <div class="pos">${esc(d.position)}</div>
-      <h3>${esc(d.card.name)} ${d.reversed ? '<span class="rev-tag">(reversed)</span>' : ""}</h3>
+      <h3>${esc(d.card.name)} ${d.reversed ? '<span class="rev-tag">Reversed</span>' : ""}</h3>
       <div class="kw">${esc(d.card.keywords)}</div>
       <p>${esc(d.reversed ? d.card.reversed : d.card.upright)}</p>
     </div>`).join("");
@@ -176,12 +177,12 @@ function readingHTML(entry) {
 
 function renderReading() {
   $("reading").classList.remove("hidden");
-  $("readingIntention").textContent = current.intention ? `“${current.intention}”` : "No question spoken — an open reading.";
+  $("readingIntention").textContent = current.intention ? `“${current.intention}”` : "No question spoken. An open reading.";
   $("readingIntention").classList.toggle("hidden", false);
   $("readingList").innerHTML = readingHTML(current);
   $("readingSummary").innerHTML = summarize(current.draws);
   $("saveBtn").disabled = false;
-  $("saveBtn").textContent = "Save to journal";
+  $("saveBtn").textContent = "Keep in journal";
   $("reading").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -209,7 +210,7 @@ function saveCurrent() {
   });
   saveJournal(list);
   $("saveBtn").disabled = true;
-  $("saveBtn").textContent = "Saved ✦";
+  $("saveBtn").textContent = "Kept";
   renderJournal();
 }
 
@@ -221,7 +222,7 @@ function hydrate(entry) {
 function renderJournal() {
   const list = loadJournal();
   const el = $("journalList");
-  if (!list.length) { el.innerHTML = '<p class="muted">No readings saved yet.</p>'; return; }
+  if (!list.length) { el.innerHTML = '<p class="muted">No readings kept yet.</p>'; return; }
   el.innerHTML = list.map((raw, i) => {
     const e = hydrate(raw);
     const when = new Date(e.date).toLocaleString();
@@ -234,7 +235,7 @@ function renderJournal() {
           <br><small>${cards}</small>
         </summary>
         ${readingHTML(e)}
-        <button class="ghost del" data-i="${i}">Delete</button>
+        <button class="cta-text del" data-i="${i}">Delete</button>
       </details>`;
   }).join("");
   el.querySelectorAll(".del").forEach((b) => b.addEventListener("click", () => {
@@ -255,7 +256,7 @@ $("saveBtn").addEventListener("click", saveCurrent);
 $("copyBtn").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(readingText(current));
-    $("copyBtn").textContent = "Copied ✦";
+    $("copyBtn").textContent = "Copied";
     setTimeout(() => ($("copyBtn").textContent = "Copy reading"), 1500);
   } catch {
     alert(readingText(current));

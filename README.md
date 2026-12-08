@@ -1,6 +1,6 @@
 # Tree Medium Patti
 
-The first website for Tree Medium Patti and her Tree Medium reading and coaching service.
+The website for Tree Medium Patti: energy clearings and intuitive readings with the trees.
 
 ## Preview locally
 
@@ -44,12 +44,12 @@ before the customer can continue to Stripe. Permanent versions are available in 
 
 ## Current confirmed offer
 
-`Tree Medium reading and coaching` is $44. Patti emails a private recorded YouTube link, about
-15–20 minutes, within 1–3 business days. The video includes an intuitive reading and an energy
-clearing. The booking window collects the client's first name,
-last initial, and email, then opens the Stripe Payment Link with the name as `client_reference_id`
-(e.g. `John-S`) and the email pre-filled. There is no third-party email step: Patti gets the
-details from Stripe's payment notification. There is no phone call.
+`Energy Clearing + Intuitive Reading` is $44 (Stripe product "Tree Reading & Energy Clearing").
+Patti asks the trees to clear the client's energy field and protect their mind, then shares an
+emotional intuitive reading, recorded for the client alone and emailed within 2–4 business days.
+Clients book at /session, pay through Stripe (email, name, phone), and land on /session-booked.
+Free: a weekly drawing at /win (winning readings posted under treereadingNN code names).
+In person: urgent tree energy work, $200, booked by email (treemedium@proton.me).
 
 The generated woodland hero image is an original draft asset created for this project. Replace it
 with Patti's photography if a future reference better represents the practice.

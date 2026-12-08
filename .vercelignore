@@ -1,0 +1,6 @@
+# Internal notes and tools: never published to the live site
+.agents
+README.md
+.dream-state.env.example
+scripts
+tools

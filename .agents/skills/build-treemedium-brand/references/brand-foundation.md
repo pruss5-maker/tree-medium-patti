@@ -10,7 +10,7 @@
 - Core belief: the mind should feel more like a sanctuary and less like a battlefield
 - Kela: the name the trees collectively gave Patti for their shared spiritual presence
 - Public contact email: `treemedium@proton.me`
-- Public checkout URL: `https://buy.stripe.com/28E5kDecPeon1Rz6hQc7u05`
+- Public checkout URL: `https://buy.stripe.com/9B6bJ1gkX2FF53L49Ic7u0d` (via /session)
 - Scheduling URL: `https://calendly.com/pruss5/30min`
 - Project root: `/home/koreypatti/treemedium`
 - Image-reference folder (`icr`): `/home/koreypatti/image_content_references`
@@ -30,11 +30,12 @@ photography have been confirmed yet. Never invent them.
 
 ## Confirmed Service
 
-`Tree Medium reading and coaching` is the confirmed service and costs $44. Patti emails a private
-recorded YouTube link, about 5–7 minutes, within 1–3 business days. Before payment, the booking
-window collects a first name, last initial, and email address for delivering the reading. There is
-no phone call. Those details go to Stripe at checkout, and Patti receives them with the payment notification.
-There is no question field and no Calendly step. The Stripe checkout description should match this
+`Energy Clearing + Intuitive Reading` is $44 (Stripe product "Tree Reading & Energy Clearing").
+Patti asks the trees to clear the client's energy field and protect their mind, then shares an
+emotional intuitive reading, recorded for the client alone and emailed within 2–4 business days.
+Clients book at /session, pay through Stripe (email, name, phone), and land on /session-booked.
+Free: a weekly drawing at /win (winning readings posted under treereadingNN code names).
+In person: urgent tree energy work, $200, booked by email (treemedium@proton.me). The Stripe checkout description should match this
 offer.
 
 Show `$44` on every public booking control and inside the booking window before payment.

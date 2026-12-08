@@ -370,3 +370,27 @@ if (AMAZON_TAG) {
   window.addEventListener("resize", queue);
   update();
 })();
+
+/* "Email Patti": opens the visitor's email app if they have one, and always copies the address,
+   so people who use email in a browser (Proton, Gmail, Outlook web) can paste it. */
+(() => {
+  const links = document.querySelectorAll("[data-copy-email]");
+  if (!links.length) return;
+  const note = document.querySelector("[data-copied-note]");
+  const copy = async (text) => {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    try {
+      const area = Object.assign(document.createElement("textarea"), { value: text });
+      area.style.position = "fixed"; area.style.opacity = "0";
+      document.body.append(area); area.select();
+      const ok = document.execCommand("copy"); area.remove(); return ok;
+    } catch { return false; }
+  };
+  links.forEach((link) => link.addEventListener("click", async () => {
+    const address = link.dataset.copyEmail;
+    const ok = await copy(address);
+    if (note) note.textContent = ok
+      ? `Email address copied: ${address}. If no email app opened, paste it into a new email with a few times that work for you.`
+      : `Write to ${address} with a few times that work for you.`;
+  }));
+})();

@@ -1027,3 +1027,27 @@
 @media (max-width: 699px) and (max-height: 700px) { .scene-final .offer-actions { gap: 10px 20px; } .scene-final .give-note { display: none; } }
 @media (max-width: 480px) { .offer-actions .cta { white-space: nowrap; letter-spacing: 0.16em; padding-left: 12px; padding-right: 12px; } .offer-actions .cta-quiet { white-space: nowrap; letter-spacing: 0.14em; } }
 @media (max-width: 699px) and (max-height: 700px) { .home main > .scene.scene-final { padding-top: 52px; } }
+/* Session + drawing pages: keep the heading visible on laptop-height screens (smaller, one line) */
+@media (min-width: 861px) and (max-height: 800px) {
+  .reading-page .reading-head h1 { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; font-size: min(2.6rem, 5.8vh); }
+  .home .reading-page p.reading-spirit { margin-top: 10px; }
+}
+@media (min-width: 861px) and (min-height: 801px) {
+  .reading-page .reading-head h1 { font-size: min(clamp(2.6rem, 3.4vw, 3.9rem), 7.4vh); }
+}
+@media (min-width: 861px) and (max-height: 800px) {
+  .reading-page .reading-head h1 { font-size: min(2.4rem, 5.4vh); }
+  .home .reading-page p.reading-spirit { font-size: 1rem; line-height: 1.42; }
+  .reading-page .reading-steps { margin-top: 12px; padding-top: 10px; }
+  .reading-page .reading-steps li { font-size: 1rem; line-height: 1.35; margin-bottom: 3px; }
+  .home .reading-page .reading-give-left p.give-text { font-size: 0.96rem; line-height: 1.4; }
+  .reading-page .reading-give-left .give-qr { width: 76px; }
+}
+@media (min-width: 861px) and (max-height: 800px) {
+  .reading-page .book-form h2 { font-size: min(2.2rem, 5vh); }
+  .reading-page .book-fields { margin-top: 14px; }
+  .reading-page .book-fields > label, .reading-page .book-row > label { margin-bottom: 10px; }
+  .session-page .session-includes li { padding: 6px 0; font-size: 1.05rem; }
+  .reading-page .book-action { margin-top: 8px; }
+  .home .reading-page .book-form p.book-secure { margin-top: 8px; }
+}

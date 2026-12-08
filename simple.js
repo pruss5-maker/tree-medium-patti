@@ -14,9 +14,9 @@ const AMAZON_TAG = "treemedium-20";
     document.head.append(analytics);
   }
 
-  // Old booking links (/#book, /#booking-terms) now go to the free reading request page.
-  if (["#book", "#booking-terms"].includes(window.location.hash) && !window.location.pathname.startsWith("/reading")) {
-    window.location.replace("/reading");
+  // Old booking links (/#book, /#booking-terms) now go to the paid session page.
+  if (["#book", "#booking-terms"].includes(window.location.hash) && !window.location.pathname.startsWith("/session")) {
+    window.location.replace("/session");
   }
 })();
 

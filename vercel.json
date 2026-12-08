@@ -3,12 +3,12 @@
   "redirects": [
     {
       "source": "/book",
-      "destination": "/reading",
+      "destination": "/session",
       "permanent": false
     },
     {
-      "source": "/win",
-      "destination": "/reading",
+      "source": "/reading",
+      "destination": "/win",
       "permanent": false
     },
     {

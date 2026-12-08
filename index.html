@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>KELA · The voices of the trees with Patti | Tree Medium Readings</title>
-    <meta name="description" content="Tree Medium Patti tunes into the harmony of the trees and feels into your emotional body. Request a free reading, shared on Patti’s socials under your own code name. Free, by donation." />
+    <meta name="description" content="Tree Medium Patti asks the trees to clear your energy field and protect your mind, then shares an emotional intuitive reading. Book a private session for $44, or enter the free drawing." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#110c16" />
     <link rel="canonical" href="https://treemedium.vercel.app/" />
@@ -12,7 +12,7 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Your mind should be sacred ground. | Tree Medium Patti" />
-    <meta property="og:description" content="A free reading from Tree Medium Patti, shared under your own code name. Free, by donation." />
+    <meta property="og:description" content="An energy clearing and intuitive reading with the trees. Book a private session, or enter the free drawing." />
     <meta property="og:image" content="https://treemedium.vercel.app/assets/social/kela-tree-readings-social.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -20,14 +20,14 @@
     <meta property="og:url" content="https://treemedium.vercel.app/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Your mind should be sacred ground. | Tree Medium Patti" />
-    <meta name="twitter:description" content="A free intuitive reading and energy clearing with Tree Medium Patti, offered by donation." />
+    <meta name="twitter:description" content="An energy clearing and intuitive reading with Tree Medium Patti. Book a private session, or enter the free drawing." />
     <meta name="twitter:image" content="https://treemedium.vercel.app/assets/social/kela-tree-readings-social.jpg" />
     <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="simple.css?v=20261127-36" />
-    <link rel="stylesheet" href="home.css?v=20261206-1" />
+    <link rel="stylesheet" href="home.css?v=20261208-14" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="simple.js?v=20261204-2" defer></script>
+    <script src="simple.js?v=20261208-1" defer></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -43,10 +43,11 @@
           },
           {
             "@type": "Service",
-            "name": "Tree Medium Reading",
-            "description": "Patti tunes into the harmony of the trees, feels into your emotional body, and shares a brief reading on her socials under a code name that only you receive. Free, by donation.",
+            "name": "Energy Clearing + Intuitive Reading",
+            "description": "Patti asks the trees to clear your energy field, release old thought patterns, and protect your mind, then shares what comes through in an emotional intuitive reading, recorded for you alone.",
             "provider": { "@id": "https://treemedium.vercel.app/#patti" },
-            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+            "url": "https://treemedium.vercel.app/session",
+            "offers": { "@type": "Offer", "price": "44", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://treemedium.vercel.app/session" }
           }
         ]
       }
@@ -57,7 +58,7 @@
 
     <header class="top" data-top>
       <a class="brand" href="/" aria-label="KELA, the voices of the trees with Patti, home"><span class="brand-name"><b>KELA</b><span class="brand-he" lang="he" aria-hidden="true">קֶלַע</span></span><span>the voices of the trees with Patti</span></a>
-      <nav class="top-links" aria-label="Main"><a class="top-free top-tarot" href="/tarot">Tarot</a><a class="top-free" href="/calendar">Calendar<span class="top-cal-more"> 2027</span></a><a class="top-free" href="/free">Free<span class="top-free-more"> gifts</span></a><a class="top-book" href="/reading"><span class="top-read-more">Free </span>Reading</a></nav>
+      <nav class="top-links" aria-label="Main"><a class="top-free top-tarot" href="/tarot">Tarot</a><a class="top-free" href="/calendar">Calendar<span class="top-cal-more"> 2027</span></a><a class="top-free" href="/free">Free<span class="top-free-more"> gifts</span></a><a class="top-book" href="/session">Book<span class="top-read-more"> a session</span></a></nav>
     </header>
 
     <main id="main">
@@ -69,9 +70,10 @@
           <h1 id="hero-title" data-reveal>Your mind should<br /><span class="keep">be sacred ground.</span></h1>
           <p class="hero-sub" data-reveal>Intuitive readings and energy clearing, received through the trees.</p>
           <div class="hero-actions" data-reveal>
-            <a class="cta cta-light" href="/reading">Request a free reading</a>
-            <a class="cta-quiet" href="#why">Begin ↓</a>
+            <a class="cta cta-light" href="/session">Book a session · $44</a>
+            <a class="cta-quiet" href="/win">or enter the free drawing →</a>
           </div>
+          <p class="hero-cal" data-reveal><a href="/calendar">Free 2027 calendar<span class="hero-cal-more"> &amp; planner</span> · by donation</a></p>
         </div>
       </section>
 
@@ -85,7 +87,7 @@
       </section>
 
       <!-- 3. Patti -->
-      <section class="scene scene-light scene-split" data-theme="light" aria-labelledby="patti-title">
+      <section class="scene scene-light scene-split" id="patti" data-theme="light" aria-labelledby="patti-title">
         <figure class="split-photo">
           <img src="assets/web/patti-portrait-lg.webp" width="1100" height="1400" alt="Tree Medium Patti smiling with a bird on her shoulder" loading="lazy" />
         </figure>
@@ -93,7 +95,13 @@
           <p class="label" data-reveal>Patti · Tree Medium</p>
           <h2 id="patti-title" data-reveal>I go into Spirit Mode and listen.</h2>
           <p class="lead" data-reveal>I tune into the harmony of the trees, then feel into your emotional body. Then I share what comes through.</p>
-          <p class="bio" data-reveal>My husband first named my gift in 2024. Before that, my path was always care: a licensed massage therapist, then eight years as a newborn hearing screening coordinator.</p>
+          <p class="bio" data-reveal>I spent years as a Reiki master and craniosacral bodyworker. Now I work with the trees, a gift my husband named in 2024.</p>
+          <ul class="creds" aria-label="Patti’s training" data-reveal>
+            <li><b>Reiki Master</b><span>trained with Marie Manuchehri</span></li>
+            <li><b>Craniosacral Therapy I–III</b><span>Bastyr University</span></li>
+            <li><b>Licensed Massage Therapist</b><span>licensed in Washington, 2023</span></li>
+            <li><b>B.A., Speech &amp; Hearing Sciences</b><span>Washington State University</span></li>
+          </ul>
         </div>
       </section>
 
@@ -101,15 +109,29 @@
       <section class="scene scene-dark" id="reading" data-theme="dark" aria-labelledby="reading-title">
         <img class="branch branch-bl" src="assets/web/branches/ponderosa-pine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" data-branch />
         <div class="scene-inner center">
-          <p class="label" data-reveal>The reading</p>
+          <p class="label" data-reveal>Energy clearing + intuitive reading</p>
           <h2 id="reading-title" data-reveal>A message from the trees, just for you.</h2>
-          <p class="reading-sub" data-reveal>Patti posts your free reading on her socials under a code name, then emails you the code, so only you know it’s yours. Free, by donation.</p>
-          <dl class="numbers" data-reveal>
-            <div><dt>1</dt><dd>you request</dd></div>
-            <div><dt>2</dt><dd>Patti posts it under a code name</dd></div>
-            <div><dt>3</dt><dd>she emails you the code</dd></div>
+          <p class="reading-sub" data-reveal>Patti asks the trees to clear your energy field, release old thought patterns, and protect your mind. Then she shares what comes through.</p>
+          <dl class="numbers offers" data-reveal>
+            <div><dt>$44</dt><dd>private, recorded for you alone</dd></div>
+            <div><dt>Free</dt><dd>weekly drawing, posted under a code name</dd></div>
           </dl>
-          <div class="hero-actions center-actions" data-reveal><a class="cta cta-light" href="/reading">Request a free reading</a><a class="cta-quiet" href="/tarot">Or draw your own cards →</a></div>
+          <div class="offer-actions" data-reveal><a class="cta cta-light" href="/session">Book a session</a><a class="cta-quiet" href="/win">Enter the free drawing →</a></div>
+        </div>
+      </section>
+
+      <!-- 4b. In person: urgent tree energy work -->
+      <section class="scene scene-light scene-split tree-walk" id="tree-walk" data-theme="light" aria-labelledby="walk-title">
+        <figure class="split-photo">
+          <img src="assets/web/trip-present.webp" width="702" height="900" alt="Patti with her hand on the branch of an old, wide tree" loading="lazy" />
+        </figure>
+        <div class="split-copy">
+          <p class="label" data-reveal>Urgent tree energy work · $200</p>
+          <h2 id="walk-title" data-reveal>Walk to the healing tree.</h2>
+          <p class="lead" data-reveal>When life feels too heavy to wait, meet Patti at Snoqualmie Falls. Together you walk about an hour to a healing tree. You sit with the tree while Patti and the trees clear your energy field and your mind.</p>
+          <p class="bio" data-reveal>Booked by email. Write to Patti with a few times that work for you.</p>
+          <div class="walk-actions" data-reveal><a class="cta cta-dark" href="mailto:treemedium@proton.me?subject=Urgent%20tree%20energy%20work">Email Patti</a><a class="walk-mail" href="mailto:treemedium@proton.me?subject=Urgent%20tree%20energy%20work">treemedium@proton.me</a></div>
+          <p class="walk-care" data-reveal>In crisis or thinking of harming yourself? Please call or text <a href="tel:988">988</a> first, and talk with your doctor. This is spiritual support, not medical or mental-health care.</p>
         </div>
       </section>
 
@@ -185,21 +207,12 @@
         <div class="scene-inner kela-inner center">
           <p class="hebrew" lang="he" aria-hidden="true" data-reveal>קֶלַע</p>
           <h2 id="kela-title" data-reveal>KELA</h2>
-          <p class="lead" data-reveal>The name the trees gave their collective voice. In Hebrew, <i>qela</i> is David’s sling and the woven cloth around a holy courtyard.</p>
-          <p class="kela-intro" data-reveal>The trees showed me that David and Goliath is a metaphor.</p>
-          <div class="kela-pair kela-trio" data-reveal>
-            <div>
-              <p class="label">The giant</p>
-              <p>Old, repetitive thoughts that loom over the mind.</p>
-            </div>
-            <div>
-              <p class="label">The sling</p>
-              <p>The trees’ voice, many threads woven into one.</p>
-            </div>
-            <div>
-              <p class="label">The shelter</p>
-              <p>The woven cloth holding the mind as sacred ground.</p>
-            </div>
+          <p class="lead" data-reveal>The name the trees gave their collective voice. In Hebrew, <i>qela</i> is David’s sling, and the woven cloth around a holy courtyard.</p>
+          <div class="kela-story" data-reveal>
+            <p class="kela-intro">The trees showed me that David and Goliath is a metaphor.</p>
+            <p><b>The giant</b> is the old, repetitive thoughts that loom over the mind.</p>
+            <p><b>The sling</b> is the trees’ voice, many threads woven into one.</p>
+            <p><b>The shelter</b> is the woven cloth that holds the mind as sacred ground.</p>
           </div>
           <p class="kela-line" data-reveal>The trees hold our reality, and they are ready to protect our minds. We just have to ask.</p>
         </div>
@@ -236,12 +249,12 @@
         <img class="branch branch-tr" src="assets/web/branches/holly.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" data-branch />
         <div class="scene-inner center">
           <h2 id="final-title" data-reveal>Ready to hear from the trees?</h2>
-          <div class="hero-actions center-actions" data-reveal><a class="cta cta-light" href="/reading">Request a free reading</a><a class="cta-quiet" href="/tarot">Draw a tarot card now →</a></div>
+          <div class="offer-actions" data-reveal><a class="cta cta-light" href="/session">Book a session · $44</a><a class="cta-quiet" href="/win">Enter the free drawing →</a></div>
           <div class="give" id="give" data-reveal>
             <a class="give-qr" href="https://venmo.com/u/Patricia-Nelson-2" target="_blank" rel="noopener" aria-label="Give by donation on Venmo">
               <img src="assets/web/venmo-qr.svg" width="116" height="116" alt="" loading="lazy" />
             </a>
-            <p class="give-text"><span class="give-note">Readings are a gift. If yours resonates, give whatever you feel inclined. If funds are tight, simply receive it.<br /></span><a href="https://venmo.com/u/Patricia-Nelson-2" target="_blank" rel="noopener">Donate on Venmo · @Patricia-Nelson-2</a></p>
+            <p class="give-text"><span class="give-note">Loving the free clearings and readings? Give whatever you feel inclined.<br /></span><a href="https://venmo.com/u/Patricia-Nelson-2" target="_blank" rel="noopener">Donate on Venmo · @Patricia-Nelson-2</a></p>
           </div>
         </div>
         <footer class="footer footer-dark">

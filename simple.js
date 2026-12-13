@@ -394,3 +394,13 @@ if (AMAZON_TAG) {
       : `Write to ${address} with a few times that work for you.`;
   }));
 })();
+
+/* Header menu: close it on Escape, on a tap outside, or after choosing a page. */
+document.querySelectorAll("[data-menu]").forEach((menu) => {
+  const close = () => { menu.open = false; };
+  document.addEventListener("click", (event) => { if (menu.open && !menu.contains(event.target)) close(); });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && menu.open) { close(); menu.querySelector("summary").focus(); }
+  });
+  menu.querySelectorAll(".top-menu-panel a").forEach((link) => link.addEventListener("click", close));
+});

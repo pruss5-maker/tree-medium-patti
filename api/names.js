@@ -23,12 +23,13 @@ module.exports = async (req, res) => {
     const q = req.query || {};
     const clearingWeek = DAY.test(q.clearing || "") ? q.clearing : weekFor("clearing", { includeToday: true });
     const drawingWeek = DAY.test(q.drawing || "") ? q.drawing : weekFor("drawing", { includeToday: true });
-    const [clearing, drawing, clearingWeeks, drawingWeeks, requests] = await redis([
+    const [clearing, drawing, clearingWeeks, drawingWeeks, requests, sessions] = await redis([
       ["LRANGE", `clearing:${clearingWeek}`, 0, -1],
       ["LRANGE", `drawing:${drawingWeek}`, 0, -1],
       ["SMEMBERS", "weeks:clearing"],
       ["SMEMBERS", "weeks:drawing"],
       ["LRANGE", "requests", 0, -1],
+      ["LRANGE", "sessions", 0, -1],
     ]);
     const weeks = (list, current) => [...new Set([...(list || []), current])].sort().reverse();
     return send(res, 200, {
@@ -36,6 +37,7 @@ module.exports = async (req, res) => {
       clearing: { week: clearingWeek, entries: parse(clearing), weeks: weeks(clearingWeeks, clearingWeek) },
       drawing: { week: drawingWeek, entries: parse(drawing), weeks: weeks(drawingWeeks, drawingWeek) },
       request: { entries: parse(requests) },
+      session: { entries: parse(sessions) },
     });
   } catch {
     return send(res, 502, { ok: false, message: "Couldn’t load the lists right now." });
@@ -49,6 +51,12 @@ async function change(req, res) {
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   body = body || {};
+  if (body.kind === "session") {
+    const entries = Array.isArray(body.entries) ? body.entries.filter((e) => e && typeof e === "object").slice(0, 500) : [];
+    if (body.action !== "remove" || !entries.length) return send(res, 400, { ok: false, message: "Unknown change." });
+    const removed = await redis(entries.map((e) => ["LREM", "sessions", 1, JSON.stringify(e)]));
+    return send(res, 200, { ok: true, removed: removed.filter(Boolean).length });
+  }
   if (body.kind === "request") {
     const entries = Array.isArray(body.entries) ? body.entries.filter((e) => e && typeof e === "object").slice(0, 500) : [];
     if (body.action !== "remove" || !entries.length) return send(res, 400, { ok: false, message: "Unknown change." });

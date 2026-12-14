@@ -1,5 +1,7 @@
 // Saves one entry from /clearing (Wednesday Clearing), /win (free reading drawing),
-// or /reading (a free reading request, kept in one ongoing list until Patti clears it).
+// /reading (a free reading request, kept in one ongoing list until Patti clears it),
+// or the booking form (a $44 session: name, email, and two questions, saved before Stripe checkout,
+// kept in one ongoing list until Patti clears it).
 const { ready, redis, weekFor, clientIp, send, KEEP_SECONDS } = require("./_store");
 
 const clean = (v, max) => String(v ?? "").trim().replace(/\s+/g, " ").slice(0, max);
@@ -13,7 +15,7 @@ module.exports = async (req, res) => {
   body = body || {};
 
   const kind = body.kind;
-  if (kind !== "clearing" && kind !== "drawing" && kind !== "request") return send(res, 400, { ok: false, message: "Unknown list." });
+  if (!["clearing", "drawing", "request", "session"].includes(kind)) return send(res, 400, { ok: false, message: "Unknown list." });
   if (body.website) return send(res, 200, { ok: true }); // hidden field only bots fill in
   if (!ready()) return send(res, 503, { ok: false, message: "Storage isn't connected yet." });
 
@@ -23,7 +25,16 @@ module.exports = async (req, res) => {
   if (email && !EMAIL.test(email)) return send(res, 400, { ok: false, message: "Please check the email address." });
 
   const entry = { first, at: new Date().toISOString() };
-  if (kind === "drawing" || kind === "request") {
+  if (kind === "session") {
+    const last = clean(body.last, 40);
+    const q1 = String(body.q1 ?? "").trim().slice(0, 600);
+    const q2 = String(body.q2 ?? "").trim().slice(0, 600);
+    if (!/^[\p{L}][\p{L}'’.\- ]{0,39}$/u.test(last)) return send(res, 400, { ok: false, message: "Please add your last name." });
+    if (!email) return send(res, 400, { ok: false, message: "Please add your email address." });
+    if (q1.length < 3 || q2.length < 3) return send(res, 400, { ok: false, message: "Please write both of your questions." });
+    if (body.agree !== true) return send(res, 400, { ok: false, message: "Please tick the box to continue." });
+    Object.assign(entry, { last, email, q1, q2 });
+  } else if (kind === "drawing" || kind === "request") {
     const initial = clean(body.initial, 2).replace(/\.$/, "").toLocaleUpperCase("en-US");
     if (!/^\p{L}$/u.test(initial)) return send(res, 400, { ok: false, message: "Please add the first letter of your last name." });
     if (!email) return send(res, 400, { ok: false, message: "Please add your email address." });
@@ -40,6 +51,12 @@ module.exports = async (req, res) => {
     // A gentle limit: 20 entries an hour from one connection.
     const [, tries] = await redis([["SET", `limit:${ip}`, 0, "EX", 3600, "NX"], ["INCR", `limit:${ip}`]]);
     if (tries > 20) return send(res, 429, { ok: false, message: "That’s a lot of names at once. Please try again in an hour." });
+
+    if (kind === "session") {
+      // Every booking is kept (someone may book more than once) until Patti clears it on /names.
+      await redis([["RPUSH", "sessions", JSON.stringify(entry)]]);
+      return send(res, 200, { ok: true });
+    }
 
     if (kind === "request") {
       // One open request per email; once Patti clears it, that email can ask again.

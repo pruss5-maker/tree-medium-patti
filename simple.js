@@ -14,10 +14,6 @@ const AMAZON_TAG = "treemedium-20";
     document.head.append(analytics);
   }
 
-  // Old booking links (/#book, /#booking-terms) now go to the paid session page.
-  if (["#book", "#booking-terms"].includes(window.location.hash) && !window.location.pathname.startsWith("/session")) {
-    window.location.replace("/session");
-  }
 })();
 
 /* Free gifts: reading requests (/reading), the free reading drawing (/win), and the Wednesday clearing list (/clearing).
@@ -404,3 +400,98 @@ document.querySelectorAll("[data-menu]").forEach((menu) => {
   });
   menu.querySelectorAll(".top-menu-panel a").forEach((link) => link.addEventListener("click", close));
 });
+
+/* Booking pop-up (home page): how Patti reads, then name, email and two questions.
+   The questions are saved to Patti's private list (/names, via api/entry.js) first,
+   then the visitor continues to the $44 Stripe checkout with their email filled in.
+   Any link to /#book opens it; /session and /book redirect here. */
+const SESSION_CHECKOUT = "https://buy.stripe.com/9B6bJ1gkX2FF53L49Ic7u0d";
+(() => {
+  const dialog = document.querySelector("[data-book-dialog]");
+  if (!dialog) return;
+  const form = dialog.querySelector("[data-book-form]");
+  const status = dialog.querySelector("[data-book-status]");
+  const button = dialog.querySelector("[data-book-submit]");
+  const label = button.textContent;
+  let opener = null;
+
+  const open = () => {
+    if (dialog.open) return;
+    opener = document.activeElement;
+    dialog.showModal();
+    document.documentElement.classList.add("book-open");
+    if (window.va) window.va("event", { name: "book-open" });
+  };
+  const close = () => { if (dialog.open) dialog.close(); };
+  dialog.addEventListener("close", () => {
+    document.documentElement.classList.remove("book-open");
+    if (window.location.hash === "#book") history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (opener && opener.focus) opener.focus();
+  });
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href="/#book"], a[href="#book"], [data-book-open]');
+    if (!link) return;
+    event.preventDefault();
+    const menu = link.closest("[data-menu]");
+    if (menu) menu.open = false;
+    open();
+  });
+  dialog.querySelector("[data-book-close]").addEventListener("click", close);
+  // A click on the dimmed backdrop (outside the card) closes it.
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) close(); });
+  if (["#book", "#booking-terms"].includes(window.location.hash)) open();
+  window.addEventListener("hashchange", () => { if (window.location.hash === "#book") open(); });
+
+  const clean = (v) => v.trim().replace(/\s+/g, " ");
+  const nameOk = (v, max) => new RegExp(`^[\\p{L}][\\p{L}'’.\\- ]{0,${max - 1}}$`, "u").test(v);
+  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  const toCheckout = (email) => { window.location.href = `${SESSION_CHECKOUT}?prefilled_email=${encodeURIComponent(email)}`; };
+
+  form.addEventListener("input", () => { status.textContent = ""; });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const e = form.elements;
+    const first = clean(e.first.value), last = clean(e.last.value), email = e.email.value.trim();
+    const q1 = e.q1.value.trim(), q2 = e.q2.value.trim();
+    const problem = !nameOk(first, 30) ? "Please add your first name."
+      : !nameOk(last, 40) ? "Please add your last name."
+      : !emailOk(email) ? "Please check your email address. That’s where Patti sends your video."
+      : q1.length < 3 ? "Please write your first question."
+      : q2.length < 3 ? "Please write your second question."
+      : !e.agree.checked ? "Please tick the box to continue." : "";
+    if (problem) { status.textContent = problem; return; }
+    if (e.website.value) { toCheckout(email); return; } // bots fill the hidden field
+
+    button.disabled = true;
+    button.textContent = "Saving your questions…";
+    const payload = { kind: "session", first, last, email, q1, q2, agree: true, website: "" };
+    try {
+      const saved = await fetch("/api/entry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).catch(() => null);
+      const result = saved ? await saved.json().catch(() => ({})) : {};
+      if (saved && saved.ok && result.ok) {
+        if (window.va) window.va("event", { name: "book-questions" });
+        toCheckout(email);
+        return;
+      }
+      if (saved && (saved.status === 400 || saved.status === 429)) {
+        status.textContent = result.message || "Please check the form and try again.";
+        button.disabled = false;
+        button.textContent = label;
+        return;
+      }
+      // Storage unavailable: email the questions to Patti instead, then continue.
+      const mailed = await fetch(`https://formsubmit.co/ajax/${FORM_INBOX}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ _subject: `Session booking: ${first} ${last}`, _template: "table", _captcha: "false", name: `${first} ${last}`, email, "question 1": q1, "question 2": q2, agreed: "18+, agrees to the terms" }),
+      });
+      const mailedResult = await mailed.json().catch(() => ({}));
+      if (!mailed.ok || String(mailedResult.success) !== "true") throw new Error("not sent");
+      toCheckout(email);
+    } catch {
+      button.disabled = false;
+      button.textContent = label;
+      status.textContent = `We couldn’t save your questions just now. Please try again, or email them to ${ENTRY_INBOX} after you book.`;
+    }
+  });
+})();

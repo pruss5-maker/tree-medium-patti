@@ -28,7 +28,12 @@
     },
     {
       "source": "/book",
-      "destination": "/session",
+      "destination": "/#book",
+      "permanent": false
+    },
+    {
+      "source": "/session",
+      "destination": "/#book",
       "permanent": false
     },
     {

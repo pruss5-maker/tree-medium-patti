@@ -9,10 +9,10 @@
     <link rel="icon" href="assets/kela-mark.svg" type="image/svg+xml" />
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="simple.css?v=20261127-36" />
-    <link rel="stylesheet" href="home.css?v=20261208-41" />
+    <link rel="stylesheet" href="home.css?v=20261213-46" />
     <script>document.documentElement.classList.add("js");</script>
-    <script src="simple.js?v=20261208-2" defer></script>
-    <script src="names.js?v=20261204-1" defer></script>
+    <script src="simple.js?v=20261213-4" defer></script>
+    <script src="names.js?v=20261213-1" defer></script>
   </head>
   <body class="home inner names-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -26,7 +26,7 @@
       <section class="scene scene-dark names-login" data-theme="dark" data-names-login aria-labelledby="login-title">
         <div class="scene-inner narrow">
           <p class="label">Private · only for Patti</p>
-          <h1 id="login-title">Your weekly lists.</h1>
+          <h1 id="login-title">Your bookings and lists.</h1>
           <form class="names-form" data-names-form>
             <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
             <button class="cta cta-light" type="submit">Open</button>
@@ -36,6 +36,27 @@
       </section>
 
       <div class="names-lists" data-names-lists hidden>
+        <section class="page-body scene-light names-block" data-theme="light" aria-labelledby="session-title">
+          <div class="names-wrap">
+            <div class="names-head">
+              <p class="label">$44 sessions · questions saved before payment</p>
+              <h2 id="session-title">Session bookings</h2>
+              <div class="names-meta">
+                <span>Oldest first · check Stripe for payment</span>
+                <span class="names-count" data-count="session"></span>
+              </div>
+            </div>
+            <label class="names-toggle names-select-all" data-select-all-wrap="session" hidden><input type="checkbox" data-select-all="session" /> Select all</label>
+            <ol class="names-entries names-sessions" data-list="session"></ol>
+            <p class="names-empty" data-empty="session" hidden>No session bookings right now.</p>
+            <div class="names-tools">
+              <button class="cta cta-dark" type="button" data-copy="session-emails" hidden>Copy checked emails</button>
+              <button class="cta cta-dark" type="button" data-clear="session" hidden>Clear checked</button>
+              <span class="names-copied" data-copied="session-emails" role="status"></span>
+            </div>
+          </div>
+        </section>
+
         <section class="page-body scene-dark names-block" data-theme="dark" aria-labelledby="request-title">
           <div class="names-wrap">
             <div class="names-head">

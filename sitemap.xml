@@ -22,10 +22,6 @@
     <lastmod>2026-11-27</lastmod>
   </url>
   <url>
-    <loc>https://treemedium.vercel.app/session</loc>
-    <lastmod>2026-11-27</lastmod>
-  </url>
-  <url>
     <loc>https://treemedium.vercel.app/win</loc>
     <lastmod>2026-11-27</lastmod>
   </url>
@@ -45,5 +41,17 @@
     <loc>https://treemedium.vercel.app/calendar</loc>
     <lastmod>2026-11-29</lastmod>
     <image:image><image:loc>https://treemedium.vercel.app/assets/kela-2027/kela-2027-share.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://treemedium.vercel.app/about</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://treemedium.vercel.app/urgent</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://treemedium.vercel.app/kela</loc>
+    <lastmod>2026-12-13</lastmod>
   </url>
 </urlset>

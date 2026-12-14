@@ -71,6 +71,15 @@
       pickRow(i, [el("span", "names-first", `${entry.first} ${entry.initial}.`), el("span", "names-email", entry.email)])));
     document.querySelector('[data-empty="drawing"]').hidden = drawing.length > 0;
     document.querySelector("[data-pick]").hidden = drawing.length === 0;
+    const sessions = data.session ? data.session.entries : [];
+    const whenFull = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
+    document.querySelector('[data-count="session"]').textContent = `${sessions.length} ${sessions.length === 1 ? "booking" : "bookings"}`;
+    document.querySelector('[data-list="session"]').replaceChildren(...sessions.map((entry, i) => {
+      const qs = el("span", "names-qs", null);
+      qs.append(el("span", "names-q", `1. ${entry.q1}`), el("span", "names-q", `2. ${entry.q2}`));
+      return pickRow(i, [el("span", "names-first", `${entry.first} ${entry.last}`), el("span", "names-email", `${entry.email} · ${whenFull(entry.at)}`), qs]);
+    }));
+    document.querySelector('[data-empty="session"]').hidden = sessions.length > 0;
     const requests = data.request.entries;
     const when = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" }).format(new Date(iso));
     document.querySelector('[data-count="request"]').textContent = `${requests.length} ${requests.length === 1 ? "request" : "requests"}`;
@@ -88,9 +97,9 @@
   }
 
   // Checkboxes on both lists. Each list's Clear button counts its checked names and only shows when one is checked.
-  const KINDS = ["request", "clearing", "drawing"];
-  const NOTE = { request: "request-emails", clearing: "clearing-emails", drawing: "winner-email" };
-  const LIST_NAME = { request: "Reading requests", clearing: "Clearing", drawing: "drawing" };
+  const KINDS = ["session", "request", "clearing", "drawing"];
+  const NOTE = { session: "session-emails", request: "request-emails", clearing: "clearing-emails", drawing: "winner-email" };
+  const LIST_NAME = { session: "Session bookings", request: "Reading requests", clearing: "Clearing", drawing: "drawing" };
   function pickRow(index, parts) {
     const li = el("li", "names-pick", null);
     const label = el("label", "", null);
@@ -109,8 +118,8 @@
     const button = document.querySelector(`[data-clear="${kind}"]`);
     button.hidden = count === 0;
     button.textContent = `Clear ${count} checked`;
-    if (kind === "request") {
-      const copyButton = document.querySelector('[data-copy="request-emails"]');
+    if (kind === "request" || kind === "session") {
+      const copyButton = document.querySelector(`[data-copy="${kind}-emails"]`);
       copyButton.hidden = count === 0;
       copyButton.textContent = `Copy ${count} checked ${count === 1 ? "email" : "emails"}`;
     }
@@ -130,7 +139,7 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) { note.textContent = result.message || "Couldn’t change the list. Please try again."; return; }
-      if (kind !== "request") chosen[kind] = data[kind].week;
+      if (kind === "clearing" || kind === "drawing") chosen[kind] = data[kind].week;
       await load();
     } catch {
       note.textContent = "Couldn’t reach the site. Check your connection and try again.";
@@ -146,8 +155,8 @@
     document.querySelector(`[data-clear="${kind}"]`).addEventListener("click", () => {
       const entries = checkedEntries(kind);
       if (!entries.length) return;
-      const who = entries.map((e) => (kind === "clearing" ? e.first : `${e.first} ${e.initial}.`)).join(", ");
-      const where = kind === "request" ? "the Reading requests list" : `this week’s ${LIST_NAME[kind]} list`;
+      const who = entries.map((e) => (kind === "clearing" ? e.first : kind === "session" ? `${e.first} ${e.last}` : `${e.first} ${e.initial}.`)).join(", ");
+      const where = kind === "request" || kind === "session" ? `the ${LIST_NAME[kind]} list` : `this week’s ${LIST_NAME[kind]} list`;
       if (confirm(`Clear ${who} from ${where}? This can’t be undone.`)) change(kind, entries);
     });
   }
@@ -188,6 +197,7 @@
   document.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", () => {
       if (button.dataset.copy === "winner-email" && winner) copy(winner.email, "winner-email");
+      if (button.dataset.copy === "session-emails") copy([...new Set(checkedEntries("session").map((e) => e.email))].join(", "), "session-emails");
       if (button.dataset.copy === "request-emails") copy([...new Set(checkedEntries("request").map((e) => e.email))].join(", "), "request-emails");
       if (button.dataset.copy === "clearing-emails") copy([...new Set(data.clearing.entries.map((e) => e.email).filter(Boolean))].join(", "), "clearing-emails");
     });

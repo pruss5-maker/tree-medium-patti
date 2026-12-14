@@ -24,7 +24,7 @@
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="simple.css?v=20261127-36" />
     <link rel="stylesheet" href="home.css?v=20261208-41" />
-    <link rel="stylesheet" href="assets/tarot/style.css?v=20261205-13" />
+    <link rel="stylesheet" href="assets/tarot/style.css?v=20261213-16" />
     <script>document.documentElement.classList.add("js");</script>
     <script src="simple.js?v=20261204-2" defer></script>
   </head>
@@ -54,13 +54,17 @@
           <form id="askForm" class="ask-form" autocomplete="off">
             <label class="visually-hidden" for="intention">Your question</label>
             <input id="intention" maxlength="200" placeholder="Hold one question in your heart…" />
+            <fieldset class="spread-chips">
+              <legend class="visually-hidden">How many cards</legend>
+              <div id="spreadChips"></div>
+            </fieldset>
+            <p class="ask-breathe">Before you draw, take a moment. Close your eyes and breathe slowly with your question.</p>
             <div class="ask-actions">
-              <button class="cta cta-light" type="submit">Continue</button>
-              <button class="quiet-btn" type="button" id="openBtn">Draw without a question</button>
+              <button class="cta cta-light" type="submit" id="drawBtn">Draw now</button>
             </div>
           </form>
         </div>
-        <p class="grove-foot">One free reading a day. Readings are written with Claude, an AI. Your question is never saved here. <span class="foot-links"><a href="/session">Ask Patti for a reading</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></p>
+        <p class="grove-foot">One free reading a day. Readings are written with Claude, an AI. Your question is never saved here. <span class="foot-links"><a href="/#book">Ask Patti for a reading</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></p>
       </section>
 
       <!-- II. The spread -->
@@ -127,7 +131,7 @@
             <button class="cta cta-gold" type="button" id="saveBtn">Keep in journal</button>
             <button class="cta cta-light" type="button" id="againBtn">New reading</button>
           </div>
-          <p class="w-links"><button class="quiet-btn" type="button" id="copyBtn">Copy reading</button> · <a href="/session">Ask Patti<span class="wide-only"> to tune in for you</span></a></p>
+          <p class="w-links"><button class="quiet-btn" type="button" id="copyBtn">Copy reading</button> · <a href="/#book">Ask Patti<span class="wide-only"> to tune in for you</span></a></p>
           <p class="w-fine">Tarot is spiritual reflection, not medical, legal, or financial advice. In crisis, call or text <a href="tel:988">988</a>.</p>
         </div>
       </div>
@@ -144,6 +148,6 @@
     </main>
 
     <script src="assets/tarot/cards.js?v=20261205-13"></script>
-    <script src="assets/tarot/app.js?v=20261205-13"></script>
+    <script src="assets/tarot/app.js?v=20261213-16"></script>
   </body>
 </html>

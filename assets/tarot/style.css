@@ -398,3 +398,44 @@
   .grove .whole.ai > p.w-fine { margin-top: 8px; font-size: 0.84rem; }
 }
 @media (min-width: 1000px) and (max-height: 860px) { .veil-solid:has(.whole.ai) { padding-top: 64px; padding-bottom: 20px; } }
+
+/* ---------- "Draw now": choose how many cards, breathe, then the grove does the rest ---------- */
+.spread-chips { border: 0; margin: clamp(22px, 3.6vh, 36px) auto 0; padding: 0; max-width: 820px; }
+#spreadChips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span { display: inline-block; padding: 9px 16px; border: 1px solid var(--rule-dark); font: 400 1.05rem/1.2 var(--serif); color: var(--night-soft); transition: color 0.3s, border-color 0.3s, background-color 0.3s; }
+.chip span b { font-weight: 600; color: var(--gold-h); margin-right: 4px; }
+.chip:hover span { color: #efe8dd; border-color: rgba(201, 164, 95, 0.5); }
+.chip input:checked + span { color: #f7f1e6; border-color: var(--gold-h); background: rgba(201, 164, 95, 0.12); }
+.chip input:focus-visible + span { outline: 2px solid var(--gold-h); outline-offset: 2px; }
+.grove p.ask-breathe { margin: clamp(22px, 3.6vh, 34px) auto 0; max-width: 30em; font: italic 400 clamp(1.15rem, 1.6vw, 1.35rem)/1.45 var(--serif); color: #efe8dd !important; }
+.ask-breathe + .ask-actions { margin-top: clamp(16px, 2.6vh, 26px); }
+.grove-progress {
+  display: inline-block; width: 0.85em; height: 0.85em; margin: 0 0.55em -0.08em 0; vertical-align: baseline;
+  border: 2px solid rgba(201, 164, 95, 0.28); border-top-color: var(--gold-h); border-radius: 50%;
+  animation: grove-spin 0.9s linear infinite;
+}
+@keyframes grove-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .grove-progress { animation: grove-pulse 1.6s ease-in-out infinite; } @keyframes grove-pulse { 50% { opacity: 0.35; } } }
+@media (max-width: 640px) {
+  #spreadChips { gap: 8px; }
+  .chip span { padding: 8px 12px; font-size: 0.98rem; }
+}
+/* Short screens and phones: keep the small print below the Draw button instead of over it. */
+@media (max-height: 820px), (max-width: 640px) {
+  .home main.grove > .scene-ask { overflow-y: auto; justify-content: safe center; padding-bottom: 22px; }
+  .grove .scene-ask p.grove-foot { position: static; margin-top: clamp(22px, 4vh, 36px); padding: 0; }
+  .scene-ask h1 { font-size: min(clamp(2.3rem, 5.6vw, 4.6rem), 9vh); }
+  .ask-form { margin-top: clamp(18px, 3.4vh, 36px); }
+  .grove p.ask-breathe { margin-top: 16px; }
+}
+@media (max-width: 640px) {
+  #spreadChips { gap: 6px; }
+  .chip span { padding: 7px 10px; font-size: 0.95rem; }
+}
+@media (max-width: 640px) and (max-height: 720px) {
+  .scene-ask h1 { font-size: 2.1rem; }
+  .home main.grove > .scene-ask { padding-top: 84px; }
+  .ask-form input { font-size: 1.3rem; padding-bottom: 10px; }
+}

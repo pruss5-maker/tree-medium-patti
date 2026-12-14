@@ -119,12 +119,14 @@ let placedEls = [];   // card elements on the table, by position
 let slots = [];       // { el, name }
 let phase = "idle";   // shuffling | choosing | placing | turning | done
 let busy = false;
+let autoDraw = false; // "Draw now": the grove shuffles, chooses and turns the cards by itself
 
 function prompt(html) {
   const p = $("prompt");
   p.style.opacity = 0;
   setTimeout(() => { p.innerHTML = html; p.style.opacity = 1; }, 220);
 }
+const working = (text) => `<span class="grove-progress" aria-hidden="true"></span>${text}`;
 function words(n) { return ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || n; }
 
 function clearTable() {
@@ -219,7 +221,8 @@ function drawPaths(rects, lay, still) {
 }
 
 // ---------- III. shuffle, fan, choose ----------
-async function startTable(spreadKey) {
+async function startTable(spreadKey, auto = false) {
+  autoDraw = auto;
   const spread = SPREADS[spreadKey];
   current = {
     spreadKey,
@@ -236,7 +239,7 @@ async function startTable(spreadKey) {
   $("prompt").innerHTML = "";
   showFoot("shuffle");
   await go("table");
-  prompt("Breathe in. The deck is shuffling…");
+  prompt(autoDraw ? working("Breathe in. The grove is shuffling…") : "Breathe in. The deck is shuffling…");
 
   // the empty places
   spread.positions.forEach((pos, i) => {
@@ -295,6 +298,12 @@ async function startTable(spreadKey) {
   await wait(900 + fan.length * 9);
   fan.forEach((el) => (el.style.transitionDelay = ""));
   slots.forEach((s) => (s.el.style.transitionDelay = s.name.style.transitionDelay = ""));
+  if (autoDraw) {
+    showFoot("none");
+    prompt(working("The grove is choosing your cards…"));
+    autoChoose(true);
+    return;
+  }
   showFoot("choose");
   nextSlotHint();
 }
@@ -324,7 +333,7 @@ function pick(el) {
   placedEls[i] = el;
   place(el, lastLayout[i], 0);
   if (current.draws.length === positions.length) finishChoosing();
-  else nextSlotHint();
+  else if (!autoDraw) nextSlotHint();
 }
 
 async function finishChoosing() {
@@ -344,22 +353,32 @@ async function finishChoosing() {
   phase = "turning";
   layout(true);
   await wait(500);
+  if (autoDraw) {
+    autoDraw = false;
+    prompt(working(current.draws.length === 1 ? "Turning your card…" : "Turning your cards…"));
+    await wait(700);
+    for (let i = 0; i < current.draws.length; i++) { flip(i); await wait(current.draws.length > 4 ? 160 : 320); }
+    // Let the cards be seen for a breath, then open the whole reading (written for their question).
+    await wait(1600);
+    if (phase === "done" && current) showWhole();
+    return;
+  }
   prompt(current.draws.length === 1 ? "Touch the card to turn it over." : "Touch a card to turn it over.");
   showFoot("turn");
   placedEls[0]?.focus({ preventScroll: true });
 }
 
-async function autoChoose() {
+async function autoChoose(fast = false) {
   if (phase !== "choosing" || busy) return;
   busy = true;
   while (phase === "choosing") {
     const left = fan.filter((el) => el.classList.contains("in-fan"));
     const el = left[randInt(left.length)];
     el.style.setProperty("--lift", "-30px");
-    await wait(260);
+    await wait(fast ? 200 : 260);
     el.style.removeProperty("--lift");
     pick(el);
-    await wait(380);
+    await wait(fast ? 260 : 380);
   }
   busy = false;
 }
@@ -764,13 +783,20 @@ updateCount();
 motes();
 document.querySelector('[data-panel="ask"]').classList.add("in");
 
+// How many cards: a row of choices on the first screen (three cards unless they pick another).
+const CHIP = { single: "One card", three: "Past · Present · Future", triple: "Triple Moon", crossroads: "Crossroads", tree: "Tree of Life" };
+$("spreadChips").innerHTML = Object.keys(LAYOUTS).map((key) => {
+  const n = SPREADS[key].positions.length;
+  return `<label class="chip" title="${esc(SPREAD_INFO[key].name)}: ${esc(SPREAD_INFO[key].desc)}"><input type="radio" name="spread" value="${key}"${key === "three" ? " checked" : ""} /><span><b>${n}</b> ${esc(CHIP[key] || SPREAD_INFO[key].name)}</span></label>`;
+}).join("");
 $("askForm").addEventListener("submit", (e) => {
   e.preventDefault();
+  if (phase !== "idle") return;
+  const key = document.querySelector('input[name="spread"]:checked')?.value || "three";
   const q = $("intention").value.trim();
   $("spreadQuestion").textContent = q ? `“${q}”` : "An open reading";
-  go("spread");
+  startTable(key, true);
 });
-$("openBtn").addEventListener("click", () => { $("intention").value = ""; $("spreadQuestion").textContent = "An open reading"; go("spread"); });
 document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
 $("autoBtn").addEventListener("click", autoChoose);
 $("turnAllBtn").addEventListener("click", turnAll);

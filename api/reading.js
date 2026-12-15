@@ -36,9 +36,9 @@ Length matters most: the whole reading must be 150 to 250 words, whatever the sp
 
 How to write it:
 - Open with one sentence that holds their question (or, if they gave none, what they may be carrying).
-- Read each card in its position, naming both, in order. Upright or reversed matters; use the card's meaning given to you, then make it personal to the question. With one card, give it about 100 words; with three or four cards, about 40 words each; with the ten-card Tree of Life, one short sentence each.
+- Read each card in its position, naming both, in order. Upright or reversed matters; use the card's meaning given to you, then make it personal to the question. With one card, give it about 100 words; with three or four cards, about 40 words each; with the five-card Grove, about 30 words each; with the ten-card Tree of Life, one short sentence each.
 - Then weave the cards together in two sentences at most.
-- End with one small, concrete thing they could do this week, in one sentence.
+- End with one small, concrete thing they could do this week, in one sentence: a simple practice like sitting with a tree, a slow breath, a walk outside, journaling, or chanting AMEN slowly. Never suggest apps, websites, products, or anything to buy or download.
 
 Format: plain text only. Short paragraphs separated by a blank line. No headings, no lists, no bold, no markdown, no emoji. Don't sign it.
 

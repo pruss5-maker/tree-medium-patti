@@ -35,6 +35,7 @@ const SPREAD_INFO = {
   three:      { name: "Past · Present · Future", desc: "Where you’ve been, and where it leads." },
   triple:     { name: "Hecate’s Triple Moon",    desc: "Maiden, Mother, Crone: spark, nurture, wisdom." },
   crossroads: { name: "Hecate’s Crossroads",     desc: "For a choice between two roads." },
+  grove:      { name: "The Grove",               desc: "Five cards on one tree, from roots to crown." },
   tree:       { name: "The Tree of Life",        desc: "Ten cards on the ten spheres. A deep reading." }
 };
 // [column, first half-row]; each card spans two half-rows
@@ -43,6 +44,7 @@ const LAYOUTS = {
   three:      { cols: 3, rows: 2,  at: [[1, 1], [2, 1], [3, 1]], paths: [[0, 1], [1, 2]] },
   triple:     { cols: 3, rows: 2,  at: [[1, 1], [2, 1], [3, 1]], paths: [[0, 1], [1, 2]] },
   crossroads: { cols: 3, rows: 5,  at: [[2, 4], [1, 2], [3, 2], [2, 1]], paths: [[0, 1], [0, 2], [1, 3], [2, 3]] },
+  grove:      { cols: 3, rows: 8,  at: [[2, 7], [2, 5], [1, 3], [3, 3], [2, 1]], paths: [[0, 1], [1, 2], [1, 3], [2, 4], [3, 4]] },
   tree:       { cols: 3, rows: 11, at: [[2, 1], [3, 2], [1, 2], [3, 4], [1, 4], [2, 5], [3, 7], [1, 7], [2, 8], [2, 10]],
                 paths: [[0,1],[0,2],[1,2],[0,5],[1,3],[2,4],[1,5],[2,5],[3,4],[3,5],[4,5],[3,6],[4,7],[5,6],[5,7],[6,7],[6,8],[7,8],[5,8],[8,9],[6,9],[7,9]] }
 };
@@ -226,7 +228,8 @@ async function startTable(spreadKey, auto = false) {
   const spread = SPREADS[spreadKey];
   current = {
     spreadKey,
-    intention: $("intention").value.trim(),
+    intention: heldSilently() ? "" : $("intention").value.trim(),
+    silent: heldSilently(),
     date: new Date().toISOString(),
     saved: false,
     draws: []
@@ -235,7 +238,7 @@ async function startTable(spreadKey, auto = false) {
   deck = shuffle(DECK);
   phase = "shuffling";
   clearTable();
-  $("tableSpread").textContent = SPREAD_INFO[spreadKey].name;
+  $("tableSpread").textContent = auto ? `${SPREAD_INFO[spreadKey].name} · chosen for your question` : SPREAD_INFO[spreadKey].name;
   $("prompt").innerHTML = "";
   showFoot("shuffle");
   await go("table");
@@ -457,7 +460,7 @@ async function turnAll() {
 // ---------- V. the whole reading ----------
 function showWhole() {
   const e = current;
-  $("wQuestion").textContent = e.intention ? `“${e.intention}”` : "An open reading, no question spoken.";
+  $("wQuestion").textContent = e.intention ? `“${e.intention}”` : e.silent ? "A question held in your heart." : "An open reading, no question spoken.";
   $("wCards").innerHTML = e.draws.map((d, i) => `
     <li><button type="button" data-i="${i}" aria-label="Read ${esc(d.card.name)}">
       <div class="w-card">${faceHTML(d.card, d.reversed)}</div>
@@ -564,9 +567,9 @@ async function requestReading(e) {
   try {
     const r = await fetch("/api/reading", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...ownerHeaders() },
       body: JSON.stringify({
-        spread: e.spreadKey, question: e.intention || "",
+        spread: e.spreadKey, question: e.intention || "", silent: !!e.silent,
         draws: e.draws.map((d) => ({ id: d.card.id, reversed: !!d.reversed })),
         device: deviceId(), print: await browserPrint(),
       }),
@@ -657,7 +660,7 @@ function saveCurrent() {
   if (!current || current.saved) return;
   const list = loadJournal();
   list.unshift({
-    spreadKey: current.spreadKey, intention: current.intention, date: current.date,
+    spreadKey: current.spreadKey, intention: current.intention, silent: !!current.silent, date: current.date,
     draws: current.draws.map((d) => ({ id: d.card.id, reversed: d.reversed, position: d.position })),
     ...(current.ai && current.ai.state === "done" ? { ai: current.ai.text } : {})
   });
@@ -783,18 +786,70 @@ updateCount();
 motes();
 document.querySelector('[data-panel="ask"]').classList.add("in");
 
+// Type the question, or keep it in the heart (nothing typed; the reading speaks to what they hold).
+const heldSilently = () => document.querySelector('input[name="askmode"]:checked')?.value === "hold";
+document.querySelectorAll('input[name="askmode"]').forEach((r) => r.addEventListener("change", () => {
+  const hold = heldSilently();
+  $("intention").hidden = hold;
+  $("askHeld").hidden = !hold;
+  if (!hold) $("intention").focus({ preventScroll: true });
+}));
+
 // How many cards: a row of choices on the first screen (three cards unless they pick another).
-const CHIP = { single: "One card", three: "Past · Present · Future", triple: "Triple Moon", crossroads: "Crossroads", tree: "Tree of Life" };
-$("spreadChips").innerHTML = Object.keys(LAYOUTS).map((key) => {
-  const n = SPREADS[key].positions.length;
-  return `<label class="chip" title="${esc(SPREAD_INFO[key].name)}: ${esc(SPREAD_INFO[key].desc)}"><input type="radio" name="spread" value="${key}"${key === "three" ? " checked" : ""} /><span><b>${n}</b> ${esc(CHIP[key] || SPREAD_INFO[key].name)}</span></label>`;
-}).join("");
-$("askForm").addEventListener("submit", (e) => {
+// Owner pass (Patti and Korey): unlock once at /tarot#owner with the /names password; this browser
+// then skips the daily limits. The password stays in this browser only.
+const OWNER_KEY = "grove-owner";
+const ownerHeaders = () => { const p = localStorage.getItem(OWNER_KEY); return p ? { "x-owner-pass": p } : {}; };
+function showOwner() {
+  const on = !!localStorage.getItem(OWNER_KEY);
+  $("ownerBadge").hidden = !on;
+}
+async function unlockOwner() {
+  const pw = prompt("Owner pass: enter the /names password to skip the daily limits in this browser.");
+  if (!pw) return;
+  try {
+    const r = await fetch("/api/names", { headers: { "x-names-password": pw }, cache: "no-store" });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.message || "That password isn’t right."); return; }
+    localStorage.setItem(OWNER_KEY, pw);
+    showOwner();
+  } catch { alert("Couldn’t reach the site. Please try again."); }
+}
+$("ownerOff").addEventListener("click", () => { localStorage.removeItem(OWNER_KEY); showOwner(); });
+showOwner();
+if (location.hash === "#owner") { history.replaceState(null, "", location.pathname); unlockOwner(); }
+
+// Draw now: Claude chooses the spread (3, 4 or 5 cards) for their question, then the grove draws.
+const AUTO_SPREADS = ["three", "triple", "crossroads", "grove"];
+async function chooseSpread(question, silent) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 16000);
+  try {
+    const r = await fetch("/api/spread", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...ownerHeaders() },
+      body: JSON.stringify({ question, silent }),
+      signal: ctrl.signal,
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok && AUTO_SPREADS.includes(j.spread)) return j.spread;
+  } catch { /* fall through */ }
+  finally { clearTimeout(timer); }
+  return AUTO_SPREADS[randInt(AUTO_SPREADS.length)]; // the grove picks if Claude can't
+}
+$("askForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (phase !== "idle") return;
-  const key = document.querySelector('input[name="spread"]:checked')?.value || "three";
-  const q = $("intention").value.trim();
-  $("spreadQuestion").textContent = q ? `“${q}”` : "An open reading";
+  if (phase !== "idle" || busy) return;
+  busy = true;
+  const silent = heldSilently();
+  const q = silent ? "" : $("intention").value.trim();
+  $("spreadQuestion").textContent = q ? `“${q}”` : silent ? "A question held in the heart" : "An open reading";
+  const btn = $("drawBtn"), label = btn.textContent;
+  btn.disabled = true;
+  btn.innerHTML = working("The grove is listening…");
+  const key = await chooseSpread(q, silent);
+  btn.disabled = false;
+  btn.textContent = label;
+  busy = false;
   startTable(key, true);
 });
 document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));

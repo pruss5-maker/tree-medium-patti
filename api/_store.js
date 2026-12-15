@@ -62,4 +62,18 @@ function passwordMatches(given) {
   return crypto.timingSafeEqual(a, b);
 }
 
-module.exports = { ready, redis, weekFor, clientIp, send, passwordMatches, KEEP_SECONDS };
+// Owner pass (Patti and Korey): the /names password sent as "x-owner-pass" skips the tarot limits.
+// Wrong guesses count toward the same 10-tries-per-15-minutes lock as /names.
+async function ownerPass(req, ip) {
+  const given = req.headers["x-owner-pass"];
+  if (!given) return { ok: false, locked: false };
+  try {
+    const [fails] = await redis([["GET", `fails:${ip}`]]);
+    if (Number(fails) >= 10) return { ok: false, locked: true };
+    if (passwordMatches(given)) return { ok: true, locked: false };
+    await redis([["INCR", `fails:${ip}`], ["EXPIRE", `fails:${ip}`, 900]]);
+  } catch { /* storage down: treat as a normal visitor */ }
+  return { ok: false, locked: false };
+}
+
+module.exports = { ready, redis, weekFor, clientIp, send, passwordMatches, ownerPass, KEEP_SECONDS };

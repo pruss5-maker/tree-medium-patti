@@ -24,7 +24,7 @@
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="simple.css?v=20261127-36" />
     <link rel="stylesheet" href="home.css?v=20261208-41" />
-    <link rel="stylesheet" href="assets/tarot/style.css?v=20261213-16" />
+    <link rel="stylesheet" href="assets/tarot/style.css?v=20261214-21" />
     <script>document.documentElement.classList.add("js");</script>
     <script src="simple.js?v=20261204-2" defer></script>
   </head>
@@ -52,19 +52,23 @@
           <p class="label">Tarot of the Grove</p>
           <h1 id="ask-title">What would you ask <br class="br-wide" />the trees?</h1>
           <form id="askForm" class="ask-form" autocomplete="off">
-            <label class="visually-hidden" for="intention">Your question</label>
-            <input id="intention" maxlength="200" placeholder="Hold one question in your heart…" />
-            <fieldset class="spread-chips">
-              <legend class="visually-hidden">How many cards</legend>
-              <div id="spreadChips"></div>
+            <fieldset class="ask-mode">
+              <legend class="visually-hidden">How to ask</legend>
+              <label class="chip"><input type="radio" name="askmode" value="type" checked /><span>Type my question</span></label>
+              <label class="chip"><input type="radio" name="askmode" value="hold" /><span>Keep it in my heart</span></label>
             </fieldset>
+            <label class="visually-hidden" for="intention">Your question</label>
+            <input id="intention" maxlength="200" placeholder="Type your question for the trees…" />
+            <p class="ask-held" id="askHeld" hidden>Hold your question quietly in your heart. The grove will hear it.</p>
             <p class="ask-breathe">Before you draw, take a moment. Close your eyes and breathe slowly with your question.</p>
+            <p class="ask-once">Your daily draw. Come back to visit the grove again tomorrow.</p>
             <div class="ask-actions">
               <button class="cta cta-light" type="submit" id="drawBtn">Draw now</button>
             </div>
           </form>
         </div>
-        <p class="grove-foot">One free reading a day. Readings are written with Claude, an AI. Your question is never saved here. <span class="foot-links"><a href="/#book">Ask Patti for a reading</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></p>
+        <p class="owner-badge" id="ownerBadge" hidden>Owner pass on · no daily limit in this browser · <button class="quiet-btn" type="button" id="ownerOff">Turn off</button></p>
+        <p class="grove-foot">Tarot is for spiritual interpretation, not medical, legal, or financial advice. Readings are written with Claude, an AI. Your question is never saved here. <span class="foot-links"><a href="/#book">Ask Patti for a reading</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></p>
       </section>
 
       <!-- II. The spread -->
@@ -132,7 +136,7 @@
             <button class="cta cta-light" type="button" id="againBtn">New reading</button>
           </div>
           <p class="w-links"><button class="quiet-btn" type="button" id="copyBtn">Copy reading</button> · <a href="/#book">Ask Patti<span class="wide-only"> to tune in for you</span></a></p>
-          <p class="w-fine">Tarot is spiritual reflection, not medical, legal, or financial advice. In crisis, call or text <a href="tel:988">988</a>.</p>
+          <p class="w-fine">Tarot is for spiritual interpretation, not medical, legal, or financial advice. In crisis, call or text <a href="tel:988">988</a>.</p>
         </div>
       </div>
 
@@ -147,7 +151,7 @@
       </div>
     </main>
 
-    <script src="assets/tarot/cards.js?v=20261205-13"></script>
-    <script src="assets/tarot/app.js?v=20261213-16"></script>
+    <script src="assets/tarot/cards.js?v=20261214-20"></script>
+    <script src="assets/tarot/app.js?v=20261214-21"></script>
   </body>
 </html>

@@ -120,6 +120,7 @@ const SPREADS = {
   three:    { name: "Past · Present · Future", positions: ["Past", "Present", "Future"] },
   triple:   { name: "Hecate's Triple Moon", positions: ["Maiden — the spark", "Mother — what to nurture", "Crone — the wisdom"] },
   crossroads: { name: "Hecate's Crossroads", positions: ["Where you stand", "The left road", "The right road", "Hecate's torch — the key"] },
+  grove:    { name: "The Grove (5 cards, roots to crown)", positions: ["Roots — where this comes from", "Trunk — where you stand now", "Left branch — what to release", "Right branch — what is growing", "Crown — the trees' guidance"] },
   tree:     { name: "Tree of Life (10 Sephiroth)", positions: [
     "Kether — Crown: highest purpose", "Chokmah — Wisdom: the spark", "Binah — Understanding: the form",
     "Chesed — Mercy: what expands", "Geburah — Severity: what to cut", "Tiphareth — Beauty: the heart",

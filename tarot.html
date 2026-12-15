@@ -24,7 +24,7 @@
     <link rel="manifest" href="site.webmanifest" />
     <link rel="stylesheet" href="simple.css?v=20261127-36" />
     <link rel="stylesheet" href="home.css?v=20261208-41" />
-    <link rel="stylesheet" href="assets/tarot/style.css?v=20261214-21" />
+    <link rel="stylesheet" href="assets/tarot/style.css?v=20261215-22" />
     <script>document.documentElement.classList.add("js");</script>
     <script src="simple.js?v=20261204-2" defer></script>
   </head>
@@ -67,6 +67,13 @@
             </div>
           </form>
         </div>
+        <form class="owner-form" id="ownerForm" hidden>
+          <p class="label">Owner pass · Patti &amp; Korey</p>
+          <label class="visually-hidden" for="ownerPw">The /names password</label>
+          <input id="ownerPw" type="password" autocomplete="current-password" placeholder="Your /names password" />
+          <div class="owner-actions"><button class="cta cta-light" type="submit">Unlock</button><button class="quiet-btn" type="button" id="ownerCancel">Cancel</button></div>
+          <p class="owner-msg" id="ownerMsg" role="status"></p>
+        </form>
         <p class="owner-badge" id="ownerBadge" hidden>Owner pass on · no daily limit in this browser · <button class="quiet-btn" type="button" id="ownerOff">Turn off</button></p>
         <p class="grove-foot">Tarot is for spiritual interpretation, not medical, legal, or financial advice. Readings are written with Claude, an AI. Your question is never saved here. <span class="foot-links"><a href="/#book">Ask Patti for a reading</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></p>
       </section>
@@ -152,6 +159,6 @@
     </main>
 
     <script src="assets/tarot/cards.js?v=20261214-20"></script>
-    <script src="assets/tarot/app.js?v=20261214-21"></script>
+    <script src="assets/tarot/app.js?v=20261215-22"></script>
   </body>
 </html>

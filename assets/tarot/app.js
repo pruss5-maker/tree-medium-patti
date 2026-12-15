@@ -804,19 +804,35 @@ function showOwner() {
   const on = !!localStorage.getItem(OWNER_KEY);
   $("ownerBadge").hidden = !on;
 }
-async function unlockOwner() {
-  const pw = prompt("Owner pass: enter the /names password to skip the daily limits in this browser.");
+// An on-page password field (browsers can silently block pop-up prompts).
+function openOwnerForm() {
+  $("ownerForm").hidden = false;
+  $("ownerMsg").textContent = "";
+  setTimeout(() => $("ownerPw").focus(), 50);
+}
+function closeOwnerForm() {
+  $("ownerForm").hidden = true;
+  $("ownerPw").value = "";
+  if (location.hash === "#owner") history.replaceState(null, "", location.pathname);
+}
+$("ownerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pw = $("ownerPw").value;
   if (!pw) return;
+  $("ownerMsg").textContent = "Checking…";
   try {
     const r = await fetch("/api/names", { headers: { "x-names-password": pw }, cache: "no-store" });
-    if (!r.ok) { const j = await r.json().catch(() => ({})); alert(j.message || "That password isn’t right."); return; }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); $("ownerMsg").textContent = j.message || "That password isn’t right."; return; }
     localStorage.setItem(OWNER_KEY, pw);
+    closeOwnerForm();
     showOwner();
-  } catch { alert("Couldn’t reach the site. Please try again."); }
-}
+  } catch { $("ownerMsg").textContent = "Couldn’t reach the site. Please try again."; }
+});
+$("ownerCancel").addEventListener("click", closeOwnerForm);
 $("ownerOff").addEventListener("click", () => { localStorage.removeItem(OWNER_KEY); showOwner(); });
 showOwner();
-if (location.hash === "#owner") { history.replaceState(null, "", location.pathname); unlockOwner(); }
+if (location.hash === "#owner") openOwnerForm();
+addEventListener("hashchange", () => { if (location.hash === "#owner") openOwnerForm(); });
 
 // Draw now: Claude chooses the spread (3, 4 or 5 cards) for their question, then the grove draws.
 const AUTO_SPREADS = ["three", "triple", "crossroads", "grove"];

@@ -17,7 +17,7 @@
 
 - [Tarot of the Grove](https://treemedium.vercel.app/tarot): One free tarot reading a day.
 - [Self-care picks](https://treemedium.vercel.app/self-care): Patti's simple self-care tools between readings (Amazon affiliate links).
-- [AMEN, decoded](https://treemedium.vercel.app/amen): Patti's AMEN chant, letter by letter (A Source energy, M heart and mind coherence, E circulating new energy, N anchoring a new reality), how to chant it, and how she combines her Crazy 8 deck, the trees, and AMEN.
+- [AMEN, decoded](https://treemedium.vercel.app/amen): Patti's AMEN chant, letter by letter (A Source energy activated through the heart, M heart and mind coherence, E circulating new energy, N anchoring a new reality), how to chant it, and how she combines her Crazy 8 deck, the trees, and AMEN.
 - Meditation: AMEN SOUNDS throat chakra clearing, https://www.youtube.com/watch?v=ijARwYdPuQM
 - AMEN SOUNDS on YouTube: https://www.youtube.com/@AMENSounds
 
